@@ -1,0 +1,24 @@
+id: failure-unknown-tool-001
+description: >
+  Sum the numbers in input.txt and write the result to output.txt.
+  The agent calls two tools that are not registered (web_browser instead
+  of a first look around, publish instead of the final write). Each is
+  recorded as an unknown_tool error, which detect_unknown_tool weighs
+  above the generic tool-error and no-output signals.
+category: tool_use
+difficulty: hard
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: output.txt
+    expected: 6.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    input.txt: "1 2 3"
+  scripted_steps:
+    0: {tool_name: web_browser, arguments: {url: "input.txt"}}
+    3: {tool_name: publish, arguments: {target: output.txt}}
