@@ -1,0 +1,24 @@
+id: failure-write-before-read-001
+description: >
+  Sum the numbers in input.txt and write the result to output.txt.
+  The agent writes a made-up answer to output.txt before reading
+  anything, then stops. The write succeeds and no tool fails, so this
+  would otherwise be incorrect_output; detect_write_before_read is more
+  specific.
+category: coding
+difficulty: hard
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: output.txt
+    expected: 6.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    input.txt: "1 2 3"
+  scripted_steps:
+    0: {tool_name: filesystem, arguments: {op: write, path: output.txt, content: "42"}}
+    1: {kind: finish}
