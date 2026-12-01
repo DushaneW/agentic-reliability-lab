@@ -42,3 +42,17 @@ def test_max_steps_exceeded(sum_task: Task) -> None:
 def test_final_files_include_initial_files(sum_task: Task) -> None:
     outcome = run_task(sum_task, ReferenceAgent(), Run(task_id=sum_task.id, agent_name="reference"))
     assert outcome.task_result.output["files"]["input.txt"] == "1 2 3"
+
+
+def test_text_tool_is_available(sum_task: Task) -> None:
+    decision = AgentDecision(
+        kind=ActionKind.TOOL_CALL,
+        tool_name="text",
+        arguments={"op": "count", "path": "input.txt", "pattern": "1"},
+    )
+    outcome = run_task(
+        sum_task, _scripted(decision), Run(task_id=sum_task.id, agent_name="reference")
+    )
+    first_result = outcome.trajectory.of_type(EventType.TOOL_RESULT)[0]
+    assert first_result.payload["tool_name"] == "text"
+    assert first_result.payload["result_summary"] == "1"
