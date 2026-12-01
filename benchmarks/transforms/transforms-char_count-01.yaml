@@ -1,0 +1,19 @@
+id: transforms-char_count-01
+description: title.txt holds a single line. Write its length in characters to len.txt.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: file_equals
+  config:
+    path: len.txt
+    expected: '35'
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    title.txt: "  november india november alpha bravo  \n"
+  reference_plan:
+    op: char_count
+    input: title.txt
+    output: len.txt
