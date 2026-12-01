@@ -90,3 +90,13 @@ class TextTool(Tool):
         n = self._n(arguments)
         lines = self._read(arguments.get("path")).splitlines()
         return "\n".join(lines[len(lines) - n :]) if n else ""
+
+    def _op_replace(self, arguments: dict[str, Any]) -> str:
+        path = arguments.get("path")
+        pattern = _compile(arguments.get("pattern"))
+        replacement = arguments.get("replacement", "")
+        if not isinstance(replacement, str):
+            raise ToolError("'replacement' must be a string", "invalid_arguments")
+        content, count = pattern.subn(replacement, self._read(path))
+        self.fs.write(str(path), content)
+        return f"replaced {count} occurrence(s) in {path}"
