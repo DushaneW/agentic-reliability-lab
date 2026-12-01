@@ -32,3 +32,9 @@ def test_replace_rewrites_file() -> None:
     )
     assert result.output == "replaced 2 occurrence(s) in a.txt"
     assert fs.read("a.txt") == "dog hat dog"
+
+
+def test_invalid_pattern_is_an_argument_error() -> None:
+    result = _tool().run({"op": "grep", "path": "app.log", "pattern": "("})
+    assert not result.success
+    assert (result.error or "").startswith("invalid_arguments")
