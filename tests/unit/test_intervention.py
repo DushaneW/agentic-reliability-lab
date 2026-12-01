@@ -30,3 +30,11 @@ TOOL = AgentDecision(kind=ActionKind.TOOL_CALL, tool_name="calculator", argument
 def test_disabled_config_never_intervenes() -> None:
     outcome = maybe_intervene(TOOL, _history(5), _FixedModel(0.99), InterventionConfig())
     assert not outcome.intervened
+
+
+def test_high_probability_stops_tool_call() -> None:
+    config = InterventionConfig(enabled=True, probability_threshold=0.6)
+    outcome = maybe_intervene(TOOL, _history(3), _FixedModel(0.8), config)
+    assert outcome.intervened
+    assert outcome.decision.kind == ActionKind.FINISH
+    assert "0.80" in outcome.decision.rationale
