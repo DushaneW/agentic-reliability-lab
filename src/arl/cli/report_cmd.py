@@ -7,6 +7,7 @@ from pathlib import Path
 import typer
 from rich.console import Console
 
+from arl.cli._common import resolve_run
 from arl.storage.repository import Repository
 
 app = typer.Typer(help="Generate Markdown reports.")
@@ -20,12 +21,7 @@ def generate(
     output: str = typer.Option("", help="Output path; defaults to reports/<run_id>.md"),
 ) -> None:
     repo = Repository(db)
-    run = repo.get_run(run_id)
-    if run is None:
-        for candidate in repo.list_runs():
-            if candidate.id.startswith(run_id):
-                run = candidate
-                break
+    run = resolve_run(repo, run_id)
     if run is None:
         console.print(f"[red]No run matching '{run_id}'[/red]")
         raise typer.Exit(1)
