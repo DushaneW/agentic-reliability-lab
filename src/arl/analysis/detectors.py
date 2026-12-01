@@ -296,3 +296,26 @@ def detect_no_output_attempt(
         event_ids=[finished.id],
         weight=0.5,
     )
+
+
+def detect_write_before_read(
+    events: list[TrajectoryEvent], success: bool
+) -> DetectorFinding | None:
+    """The first write happened before the agent had read anything.
+
+    Output produced without looking at the input is a context failure: the
+    agent acted on what it assumed rather than what the workspace held.
+    """
+    if success:
+        return None
+    for call in _tool_calls(events):
+        args = call.payload.get("arguments") or {}
+        if call.payload.get("tool_name") == "filesystem" and args.get("op") == "read":
+            return None
+        if _is_write(call):
+            return DetectorFinding(
+                description="agent wrote output before reading any file",
+                event_ids=[call.id],
+                weight=0.45,
+            )
+    return None
