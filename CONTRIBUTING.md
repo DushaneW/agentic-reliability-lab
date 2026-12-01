@@ -80,3 +80,12 @@ experiment design rather than a bug or a concrete feature.
    to the detectors around it.
 3. Run `pytest tests/integration/test_failure_benchmark.py`: those
    scenarios must keep their category.
+
+## Adding benchmark tasks
+
+Hand-written tasks go in their own suite directory. For a task the
+reference agent should solve, set `metadata.reference_plan` and add a
+generator entry to `scripts/generate_transform_tasks.py` rather than
+writing the YAML by hand; the expected value must come from code that is
+independent of `arl/agents/transforms.py`. Check suites with
+`arl benchmark validate benchmarks/<suite>`.
