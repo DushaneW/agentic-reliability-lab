@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -128,11 +129,7 @@ def run_benchmark(
         raise typer.Exit(1)
 
     if json_output:
-        import json as json_module
-
-        console.print(
-            json_module.dumps([row.__dict__ for row in rows], indent=2)
-        )
+        console.print(json.dumps([row.__dict__ for row in rows], indent=2))
         return
 
     table = Table("Task", "Run ID", "Result", "Steps", "Failure category")
