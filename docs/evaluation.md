@@ -64,3 +64,4 @@ See `examples/custom_benchmark.py` for a worked example.
 | `numeric_range` | `path`, `min`, `max` | number within the (optional) bounds |
 | `steps_at_most` | `max_steps` | run used no more than `max_steps` steps |
 | `all_of` | `graders` | every sub-grader passes; score is the mean |
+| `any_of` | `graders` | at least one sub-grader passes; score is the best |
