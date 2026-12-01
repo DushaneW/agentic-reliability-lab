@@ -162,6 +162,27 @@ def run_stats(db: str = typer.Option("arl.db", help="SQLite database path")) -> 
     console.print(f"{total_passed}/{len(evaluations)} evaluated runs passed")
 
 
+@app.command("delete")
+def delete_run_cmd(
+    run_id: str,
+    db: str = typer.Option("arl.db", help="SQLite database path"),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask for confirmation"),
+) -> None:
+    """Delete one run and everything recorded for it."""
+    repo = Repository(db)
+    run = resolve_run(repo, run_id)
+    if run is None:
+        repo.close()
+        console.print(f"[red]No run matching '{run_id}'[/red]")
+        raise typer.Exit(1)
+    if not yes and not typer.confirm(f"Delete run {run.id} ({run.task_id})?"):
+        repo.close()
+        raise typer.Exit(1)
+    repo.delete_run(run.id)
+    repo.close()
+    console.print(f"Deleted {run.id}")
+
+
 def _summarize_payload(event_type: str, payload: dict[str, Any]) -> str:
     if event_type == "tool_call":
         return f"{payload.get('tool_name')}({payload.get('arguments')})"
