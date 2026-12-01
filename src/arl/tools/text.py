@@ -65,3 +65,8 @@ class TextTool(Tool):
             raise ToolError(f"Unknown op '{op}'", "invalid_arguments")
         result: str = handler(arguments)
         return result
+
+    def _op_grep(self, arguments: dict[str, Any]) -> str:
+        pattern = _compile(arguments.get("pattern"))
+        lines = self._read(arguments.get("path")).splitlines()
+        return "\n".join(line for line in lines if pattern.search(line))
