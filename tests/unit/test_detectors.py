@@ -5,6 +5,7 @@ from arl.analysis.detectors import (
     detect_error_streak,
     detect_looping,
     detect_oscillation,
+    detect_step_budget_exhausted,
     detect_unknown_tool,
 )
 from arl.domain.events import EventType, TrajectoryEvent
@@ -188,3 +189,8 @@ def test_detect_error_streak_is_broken_by_success() -> None:
         _error_event(4, "a"),
     ]
     assert detect_error_streak(events) is None
+
+
+def test_detect_step_budget_exhausted() -> None:
+    assert detect_step_budget_exhausted([_finish_event(5, "max_steps_exceeded")]) is not None
+    assert detect_step_budget_exhausted([_finish_event(5)]) is None
