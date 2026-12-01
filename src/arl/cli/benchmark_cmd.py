@@ -75,6 +75,26 @@ def validate_benchmarks(
         raise typer.Exit(1)
 
 
+@app.command("show")
+def show_task(
+    path: str = typer.Argument(..., help="Benchmark suite directory"),
+    task_id: str = typer.Argument(..., help="Task id within the suite"),
+) -> None:
+    """Print one task's description, grader and initial files."""
+    matches = [t for t in load_benchmark(path) if t.id == task_id]
+    if not matches:
+        console.print(f"[red]No task {task_id!r} in {path}[/red]")
+        raise typer.Exit(1)
+    task = matches[0]
+    console.print(f"[bold]{task.id}[/bold]  ({task.category.value}, {task.difficulty.value})")
+    console.print(task.description)
+    console.print(f"grader: {task.grader.kind} {json.dumps(task.grader.config)}")
+    console.print(f"budget: {task.max_steps} steps, {task.timeout_seconds}s")
+    for name, content in sorted(task.metadata.get("initial_files", {}).items()):
+        preview = content if len(content) <= 60 else content[:57] + "..."
+        console.print(f"  {name}: {preview!r}")
+
+
 @app.command("run")
 def run_benchmark(
     path: str = typer.Argument(..., help="Path to a benchmark suite, e.g. benchmarks/smoke"),
