@@ -56,3 +56,4 @@ See `examples/custom_benchmark.py` for a worked example.
 | `numeric_file_equals` | `path`, `expected`, `tolerance` | file holds a number within `tolerance` of `expected` |
 | `file_contains` | `path`, `contains` | substring is present |
 | `termination_reason` | `reason` | the run ended for that reason |
+| `file_regex` | `path`, `pattern`, `fullmatch` | regex found (or whole content matches with `fullmatch: true`) |
