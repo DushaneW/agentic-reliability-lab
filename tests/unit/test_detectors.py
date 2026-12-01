@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from arl.analysis.detectors import detect_error_recovery_failure, detect_looping
+from arl.analysis.detectors import detect_error_recovery_failure, detect_looping, detect_oscillation
 from arl.domain.events import EventType, TrajectoryEvent
 
 
@@ -121,3 +121,12 @@ def _finish_event(step: int, reason: str = "agent_finished") -> TrajectoryEvent:
         event_type=EventType.RUN_FINISHED,
         payload={"kind": "run_lifecycle", "reason": reason},
     )
+
+
+def test_detect_oscillation_finds_alternation() -> None:
+    a = {"op": "read", "path": "x"}
+    b = {"op": "write", "path": "y"}
+    events = [_call_event(i, "filesystem", a if i % 2 == 0 else b) for i in range(4)]
+    finding = detect_oscillation(events)
+    assert finding is not None
+    assert len(finding.event_ids) == 4
