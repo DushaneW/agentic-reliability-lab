@@ -68,3 +68,9 @@ def test_report_generate_writes_markdown(tmp_path: Path) -> None:
     text = out.read_text(encoding="utf-8")
     assert text.startswith("# Run report:")
     assert "## Trajectory" in text
+
+
+def test_benchmark_list(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["benchmark", "list", "benchmarks"])
+    assert result.exit_code == 0
+    assert "smoke" in result.output
