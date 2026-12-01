@@ -200,3 +200,12 @@ def test_detect_step_budget_exhausted() -> None:
 def test_detect_no_output_attempt() -> None:
     events = [_call_event(0, "filesystem", {"op": "list"}), _finish_event(1)]
     assert detect_no_output_attempt(events, success=False) is not None
+
+
+def test_detect_no_output_attempt_counts_failed_writes_as_attempts() -> None:
+    events = [
+        _call_event(0, "filesystem", {"op": "write"}),
+        _error_event(1, "filesystem"),
+        _finish_event(2),
+    ]
+    assert detect_no_output_attempt(events, success=False) is None
