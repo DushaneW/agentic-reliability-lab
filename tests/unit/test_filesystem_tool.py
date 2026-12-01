@@ -43,3 +43,9 @@ def test_unknown_op_is_invalid_arguments() -> None:
     result = tool.run({"op": "format_disk"})
     assert not result.success
     assert "invalid_arguments" in (result.error or "")
+
+
+def test_exists_reports_true_and_false() -> None:
+    tool = FilesystemTool(VirtualFilesystem({"a.txt": ""}))
+    assert tool.run({"op": "exists", "path": "a.txt"}).output == "true"
+    assert tool.run({"op": "exists", "path": "b.txt"}).output == "false"
