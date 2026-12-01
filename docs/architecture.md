@@ -96,3 +96,11 @@ sequenceDiagram
     Diag-->>CLI: FailureDiagnosis
     CLI->>DB: save_run / save_events / save_task_result / save_evaluation_result / save_failure_diagnosis
 ```
+
+
+## Tools registered per run
+
+`build_registry` in `arl/runtime/runner.py` gives every run the same five
+tools: `filesystem` (read/write/append/delete/list/exists/copy/move),
+`calculator`, `search` (fixed corpus from task metadata), `shell`
+(allow-listed commands) and `text` (grep/count/head/tail/replace).
