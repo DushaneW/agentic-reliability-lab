@@ -10,6 +10,7 @@ from arl.domain.events import EventType
 from arl.domain.run import Run, RunStatus, Trajectory
 from arl.domain.task import Task, TaskResult
 from arl.runtime.environment import VirtualFilesystem
+from arl.runtime.monitor import DecisionMonitor
 from arl.telemetry.recorder import TrajectoryRecorder
 from arl.tools.base import ToolRegistry
 from arl.tools.calculator import CalculatorTool
@@ -35,7 +36,9 @@ def build_registry(task: Task, fs: VirtualFilesystem) -> ToolRegistry:
     return registry
 
 
-def run_task(task: Task, agent: Agent, run: Run) -> RunOutcome:
+def run_task(
+    task: Task, agent: Agent, run: Run, monitor: DecisionMonitor | None = None
+) -> RunOutcome:
     """Run `agent` against `task`, returning the full trajectory and outcome.
 
     This is intentionally synchronous and single-threaded: the reference
@@ -61,10 +64,27 @@ def run_task(task: Task, agent: Agent, run: Run) -> RunOutcome:
             recorder.record(EventType.RUN_FAILED, {"kind": "run_lifecycle", "reason": "timeout"})
             break
 
-        decision = agent.decide(
-            task.description, registry.specs(), recorder.trajectory.events
-        )
+        decision = agent.decide(task.description, registry.specs(), recorder.trajectory.events)
         steps_taken = step + 1
+
+        if monitor is not None:
+            verdict = monitor(decision, recorder.trajectory.events)
+            if verdict.intervened:
+                recorder.record(
+                    EventType.INTERVENTION,
+                    {
+                        "kind": "intervention",
+                        "intervention_type": "stop"
+                        if verdict.decision.kind == ActionKind.FINISH
+                        else "override",
+                        "reason": verdict.reason,
+                        "triggered_by_probability": verdict.probability,
+                    },
+                )
+                decision = verdict.decision
+                if decision.kind == ActionKind.FINISH:
+                    terminated_reason = "intervention_stop"
+                    break
 
         if decision.kind == ActionKind.FINISH:
             terminated_reason = "agent_finished"
@@ -127,9 +147,7 @@ def run_task(task: Task, agent: Agent, run: Run) -> RunOutcome:
     if terminated_reason == "timeout":
         status = RunStatus.TIMED_OUT
 
-    recorder.record(
-        EventType.RUN_FINISHED, {"kind": "run_lifecycle", "reason": terminated_reason}
-    )
+    recorder.record(EventType.RUN_FINISHED, {"kind": "run_lifecycle", "reason": terminated_reason})
 
     run.status = status
     task_result = TaskResult(
