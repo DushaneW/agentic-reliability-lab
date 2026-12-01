@@ -1,0 +1,27 @@
+"""Pure text transforms the reference agent can apply to a task's input.
+
+Each transform takes the full text of the input file and returns the exact
+text to write to the output file. They are deliberately simple and
+deterministic: the point is to give benchmark tasks more than one shape
+(sum, sort, dedupe, ...) without making the agent "smart".
+"""
+
+from __future__ import annotations
+
+
+def numbers_in(text: str) -> list[float]:
+    """Every whitespace- or comma-separated token that parses as a number."""
+    values: list[float] = []
+    for token in text.replace(",", " ").split():
+        try:
+            values.append(float(token))
+        except ValueError:
+            continue
+    return values
+
+
+def format_number(value: float) -> str:
+    """Integers without a trailing .0, everything else via repr()."""
+    if value.is_integer():
+        return str(int(value))
+    return repr(value)
