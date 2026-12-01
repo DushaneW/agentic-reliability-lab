@@ -325,3 +325,6 @@ make dashboard    # Launch the local FastAPI telemetry dashboard
 - [**Research Methodology**](docs/research/methodology.md) - Feature engineering and ML pipeline design.
 - [**Experiments & CV Reports**](docs/research/experiments.md) - Statistical tables and validation protocols ([`cv_report.md`](docs/research/cv_report.md) · [`limitations.md`](docs/research/limitations.md)).
 - [**Configuration & Interventions**](docs/configuration.md) - YAML experiment specs and early-stop rules.
+- [**Failure Analysis**](docs/failure-analysis.md) - Detectors, categories and their known blind spots.
+- [**Reliability Prediction**](docs/reliability.md) - Features, calibration and early-warning metrics.
+- [**Security Model**](docs/security.md) - Sandbox boundaries and what they do not cover.
