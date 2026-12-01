@@ -25,3 +25,8 @@ def format_number(value: float) -> str:
     if value.is_integer():
         return str(int(value))
     return repr(value)
+
+
+def max_number(text: str) -> str:
+    values = numbers_in(text)
+    return format_number(max(values)) if values else ""
