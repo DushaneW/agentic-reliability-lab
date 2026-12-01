@@ -24,3 +24,9 @@ def test_unknown_tool_is_recorded_as_tool_error(sum_task: Task) -> None:
     outcome = run_task(sum_task, agent, Run(task_id=sum_task.id, agent_name="reference"))
     errors = outcome.trajectory.of_type(EventType.TOOL_ERROR)
     assert errors[0].payload["error_type"] == "unknown_tool"
+
+
+def test_run_still_completes_after_bad_first_step(sum_task: Task) -> None:
+    agent = _scripted(AgentDecision(kind=ActionKind.TOOL_CALL, tool_name="teleport"))
+    outcome = run_task(sum_task, agent, Run(task_id=sum_task.id, agent_name="reference"))
+    assert outcome.task_result.terminated_reason == "agent_finished"
