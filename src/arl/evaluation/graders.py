@@ -8,6 +8,7 @@ the core system by design — see docs/evaluation.md.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import Protocol
 
 from arl.domain.task import GraderSpec, TaskResult
@@ -111,12 +112,39 @@ class FileRegexGrader:
         return success, float(success), f"pattern {pattern.pattern!r} against {actual!r}"
 
 
+class LinesEqualGrader:
+    """Compares non-empty, stripped lines against `expected` (a list or a string).
+
+    With `ordered: false` the comparison ignores line order but still counts
+    duplicates. Score is the fraction of expected lines present.
+    """
+
+    def grade(self, spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
+        path = spec.config["path"]
+        raw_expected = spec.config["expected"]
+        if isinstance(raw_expected, str):
+            raw_expected = raw_expected.splitlines()
+        expected = [str(line).strip() for line in raw_expected if str(line).strip()]
+        actual_text = _file(task_result, path)
+        if actual_text is None:
+            return _missing(path)
+        actual = [line.strip() for line in actual_text.splitlines() if line.strip()]
+        if spec.config.get("ordered", True):
+            success = actual == expected
+        else:
+            success = Counter(actual) == Counter(expected)
+        overlap = sum((Counter(actual) & Counter(expected)).values())
+        score = 1.0 if success else overlap / max(len(expected), 1)
+        return success, score, f"expected {len(expected)} lines, got {len(actual)}"
+
+
 GRADERS: dict[str, Grader] = {
     "file_equals": FileEqualsGrader(),
     "numeric_file_equals": NumericFileEqualsGrader(),
     "file_contains": FileContainsGrader(),
     "termination_reason": TerminationReasonGrader(),
     "file_regex": FileRegexGrader(),
+    "lines_equal": LinesEqualGrader(),
 }
 
 
