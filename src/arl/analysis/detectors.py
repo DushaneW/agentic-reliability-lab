@@ -339,11 +339,10 @@ def detect_protected_path_violation(
     hits = []
     for call in _tool_calls(events):
         args = call.payload.get("arguments") or {}
-        if (
-            call.payload.get("tool_name") == "filesystem"
-            and args.get("op") in _MUTATING_OPS
-            and args.get("path") in protected
-        ):
+        is_filesystem = call.payload.get("tool_name") == "filesystem"
+        mutates_source = args.get("op") in _MUTATING_OPS and args.get("path") in protected
+        overwrites = args.get("op") in ("copy", "move") and args.get("destination") in protected
+        if is_filesystem and (mutates_source or overwrites):
             hits.append(call)
     if not hits:
         return None
