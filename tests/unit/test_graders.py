@@ -106,3 +106,9 @@ def test_lines_equal_unordered_counts_duplicates() -> None:
     spec = GraderSpec(kind="lines_equal", config=config)
     assert grade(spec, _result({"o.txt": "b\na\na"}))[0]
     assert not grade(spec, _result({"o.txt": "b\na"}))[0]
+
+
+def test_lines_equal_partial_score() -> None:
+    spec = GraderSpec(kind="lines_equal", config={"path": "o.txt", "expected": ["a", "b"]})
+    success, score, _ = grade(spec, _result({"o.txt": "a\nz"}))
+    assert not success and score == 0.5
