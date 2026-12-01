@@ -5,6 +5,7 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from arl.cli.main import app
+from arl.importers.jsonl import load_jsonl
 from arl.storage.repository import Repository
 
 runner = CliRunner()
@@ -101,3 +102,12 @@ def test_runs_list_filters(tmp_path: Path) -> None:
         "fixture-001"
         in runner.invoke(app, ["runs", "list", "--db", db, "--task", "fixture-001"]).output
     )
+
+
+def test_runs_export_round_trips(tmp_path: Path) -> None:
+    db = _seed_db(tmp_path)
+    out = tmp_path / "runs.jsonl"
+    result = runner.invoke(app, ["runs", "export", str(out), "--db", db])
+    assert result.exit_code == 0, result.output
+    (trajectory,) = load_jsonl(out)
+    assert trajectory.success is True
