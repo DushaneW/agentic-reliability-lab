@@ -40,7 +40,7 @@ def _run(task_id: str, seed: int = 0):  # noqa: ANN201
     return outcome, evaluation, diagnosis
 
 
-def test_all_five_failure_tasks_are_present() -> None:
+def test_all_failure_tasks_are_present() -> None:
     if not FAILURES_DIR.is_dir():
         pytest.skip("benchmarks/failures not present in this environment")
     tasks = load_benchmark(FAILURES_DIR)
