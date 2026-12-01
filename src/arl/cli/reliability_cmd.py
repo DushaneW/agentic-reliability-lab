@@ -15,6 +15,12 @@ from arl.importers.jsonl import TrajectoryFormatError, load_jsonl
 from arl.reliability.crossval import Protocol, evaluate_all, render_markdown
 from arl.reliability.dataset import DatasetExample, generate_dataset
 from arl.reliability.features import extract_features
+from arl.reliability.metrics import (
+    brier_score,
+    calibration_bins,
+    early_warning,
+    expected_calibration_error,
+)
 from arl.reliability.model import (
     EvalMetrics,
     ReliabilityModel,
@@ -156,6 +162,49 @@ def score_file(
         console.print(auroc_table)
     else:
         console.print("(need both passing and failing labeled runs to compute AUROC)")
+
+
+@app.command("calibration")
+def calibration_cmd(
+    benchmarks: list[str] = typer.Option(
+        ["benchmarks/coding", "benchmarks/tool_use", "benchmarks/smoke"],
+        help="Benchmark directories to source trajectories from",
+    ),
+    seeds_per_profile: int = typer.Option(4, help="Runs per (task, fault profile)"),
+    model_path: str = typer.Option(DEFAULT_MODEL_PATH),
+    threshold: float = typer.Option(0.5, help="Alarm threshold for the early-warning table"),
+    base_seed: int = typer.Option(10_000, help="Seed offset; keep it away from training seeds"),
+) -> None:
+    """Calibration and run-level early warning of a trained model on fresh runs."""
+    if not Path(model_path).exists():
+        console.print(f"[red]No model at {model_path}. Run `arl reliability train` first.[/red]")
+        raise typer.Exit(1)
+    model = ReliabilityModel.load(model_path)
+    tasks = [t for b in benchmarks for t in load_benchmark(b)]
+    examples = generate_dataset(tasks, seeds_per_profile=seeds_per_profile, base_seed=base_seed)
+    y = [e.label_failure for e in examples]
+    p = [model.predict_proba(e.features.as_list()) for e in examples]
+
+    bins_table = Table("Predicted", "Runs", "Mean predicted", "Observed failure rate")
+    for b in calibration_bins(y, p):
+        bins_table.add_row(
+            f"{b.lower:.1f}-{b.upper:.1f}",
+            str(b.count),
+            f"{b.mean_predicted:.2f}",
+            f"{b.observed_rate:.2f}",
+        )
+    console.print(bins_table)
+    console.print(f"Brier {brier_score(y, p):.3f}   ECE {expected_calibration_error(y, p):.3f}")
+
+    stats = early_warning(
+        [e.run_id for e in examples], [e.fraction for e in examples], y, p, threshold
+    )
+    when = "-" if stats.mean_detection_fraction is None else f"{stats.mean_detection_fraction:.0%}"
+    console.print(
+        f"threshold {threshold:.2f}: detected {stats.detected_runs}/{stats.failing_runs} failing "
+        f"runs (first alarm at {when} of the run on average), false alarms on "
+        f"{stats.false_alarm_runs}/{stats.passing_runs} passing runs"
+    )
 
 
 @app.command("evaluate")
