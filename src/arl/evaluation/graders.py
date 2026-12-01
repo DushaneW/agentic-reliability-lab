@@ -7,6 +7,7 @@ the core system by design — see docs/evaluation.md.
 
 from __future__ import annotations
 
+import re
 from typing import Protocol
 
 from arl.domain.task import GraderSpec, TaskResult
@@ -90,11 +91,32 @@ class TerminationReasonGrader:
         return success, 1.0 if success else 0.0, f"terminated_reason={reason}"
 
 
+class FileRegexGrader:
+    """Passes iff a file's content matches a regular expression.
+
+    `pattern` is matched with re.search by default; set `fullmatch: true` to
+    require the whole (stripped) content to match.
+    """
+
+    def grade(self, spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
+        path = spec.config["path"]
+        pattern = re.compile(str(spec.config["pattern"]))
+        actual = _file(task_result, path)
+        if actual is None:
+            return _missing(path)
+        if spec.config.get("fullmatch", False):
+            success = pattern.fullmatch(actual.strip()) is not None
+        else:
+            success = pattern.search(actual) is not None
+        return success, float(success), f"pattern {pattern.pattern!r} against {actual!r}"
+
+
 GRADERS: dict[str, Grader] = {
     "file_equals": FileEqualsGrader(),
     "numeric_file_equals": NumericFileEqualsGrader(),
     "file_contains": FileContainsGrader(),
     "termination_reason": TerminationReasonGrader(),
+    "file_regex": FileRegexGrader(),
 }
 
 
