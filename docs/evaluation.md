@@ -58,3 +58,4 @@ See `examples/custom_benchmark.py` for a worked example.
 | `termination_reason` | `reason` | the run ended for that reason |
 | `file_regex` | `path`, `pattern`, `fullmatch` | regex found (or whole content matches with `fullmatch: true`) |
 | `lines_equal` | `path`, `expected`, `ordered` | non-empty lines match; partial score for overlap |
+| `file_absent` | `path` | file does not exist at the end of the run |
