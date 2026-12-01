@@ -11,6 +11,7 @@ from arl.domain.experiment import Experiment, ExperimentConfig, ExperimentResult
 from arl.domain.run import Run
 from arl.domain.task import Task
 from arl.evaluation.engine import evaluate
+from arl.experiments.intervention import make_monitor
 from arl.reliability.model import ReliabilityModel
 from arl.runtime.runner import run_task
 from arl.storage.repository import Repository
@@ -24,9 +25,10 @@ def run_experiment(
     fault_profile: FaultProfile | None = None,
     reliability_model: ReliabilityModel | None = None,
 ) -> ExperimentResult:
-    del reliability_model  # reserved: live intervention during run_task is a future extension;
-    # today's intervention experiments are evaluated post-hoc (see arl.experiments.intervention
-    # and docs/research/limitations.md) rather than injected mid-run.
+    monitor = None
+    if reliability_model is not None and config.intervention.enabled:
+        monitor = make_monitor(reliability_model, config.intervention)
+    interventions = 0
 
     successes = 0
     steps_list: list[int] = []
@@ -46,7 +48,7 @@ def run_experiment(
             seed=run.seed,
             plan=ReferencePlan.from_metadata(task.metadata),
         )
-        outcome = run_task(task, agent, run)
+        outcome = run_task(task, agent, run, monitor=monitor)
         evaluation = evaluate(task, outcome.task_result)
         diagnosis = diagnose(task, outcome.trajectory, evaluation)
 
@@ -57,6 +59,9 @@ def run_experiment(
             sum(1 for e in outcome.trajectory.events if e.event_type == EventType.TOOL_CALL)
         )
         category_counts[diagnosis.category.value] += 1
+        interventions += sum(
+            1 for e in outcome.trajectory.events if e.event_type == EventType.INTERVENTION
+        )
 
         if repo is not None:
             repo.save_run(run)
@@ -75,7 +80,7 @@ def run_experiment(
         mean_steps=sum(steps_list) / n if n else 0.0,
         mean_wall_time_seconds=sum(wall_times) / n if n else 0.0,
         mean_tool_calls=sum(tool_call_counts) / n if n else 0.0,
-        intervention_count=0,
+        intervention_count=interventions,
         failure_category_counts=dict(category_counts),
     )
     if repo is not None:
