@@ -1,0 +1,20 @@
+id: transforms-sort_desc-03
+description: input.txt contains integers. Write them to output.txt in descending order,
+  comma-separated with no spaces.
+category: tool_use
+difficulty: medium
+environment: sandboxed_fs
+grader:
+  kind: file_equals
+  config:
+    path: output.txt
+    expected: 83,49,46,38,0,-12,-23,-32,-37,-47
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    input.txt: 49 -12 83 0 46 -47 -23 -32 -37 38
+  reference_plan:
+    op: sort_desc
+    input: input.txt
+    output: output.txt
