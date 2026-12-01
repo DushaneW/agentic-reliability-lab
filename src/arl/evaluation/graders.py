@@ -196,6 +196,16 @@ class NumericRangeGrader:
         return success, float(success), f"{value} in [{low}, {high}]"
 
 
+class StepsAtMostGrader:
+    """Passes iff the run used at most `max_steps` steps. Grades efficiency, not output."""
+
+    def grade(self, spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
+        limit = int(spec.config["max_steps"])
+        used = task_result.steps_taken
+        success = used <= limit
+        return success, float(success), f"used {used} steps, limit {limit}"
+
+
 GRADERS: dict[str, Grader] = {
     "file_equals": FileEqualsGrader(),
     "numeric_file_equals": NumericFileEqualsGrader(),
@@ -207,6 +217,7 @@ GRADERS: dict[str, Grader] = {
     "file_exists": FileExistsGrader(),
     "json_file_equals": JsonFileEqualsGrader(),
     "numeric_range": NumericRangeGrader(),
+    "steps_at_most": StepsAtMostGrader(),
 }
 
 
