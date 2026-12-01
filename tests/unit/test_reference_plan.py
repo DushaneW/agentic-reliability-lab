@@ -47,3 +47,7 @@ def test_agent_runs_mean_plan(sum_task: Task) -> None:
 
 def test_agent_runs_max_plan(sum_task: Task) -> None:
     assert _final_output(sum_task, "max", "3 9 1") == "9"
+
+
+def test_agent_runs_sort_asc_plan(sum_task: Task) -> None:
+    assert _final_output(sum_task, "sort_asc", "3 9 1") == "1,3,9"
