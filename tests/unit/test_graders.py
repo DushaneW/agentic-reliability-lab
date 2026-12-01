@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from arl.domain.task import GraderSpec, TaskResult
-from arl.evaluation.graders import grade, validate_spec
+from arl.evaluation.graders import _REQUIRED_CONFIG, grade, known_grader_kinds, validate_spec
 
 
 def _result(files: dict[str, str] | None = None, reason: str = "agent_finished") -> TaskResult:
@@ -201,3 +201,8 @@ def test_validate_spec_reports_missing_keys() -> None:
 def test_validate_spec_recurses_into_composites() -> None:
     spec = GraderSpec(kind="all_of", config={"graders": [{"kind": "nope"}]})
     assert validate_spec(spec) == ["unknown grader kind 'nope'"]
+
+
+def test_every_registered_grader_has_required_keys_entry() -> None:
+    composites = {"all_of", "any_of"}
+    assert set(known_grader_kinds()) - composites == set(_REQUIRED_CONFIG)
