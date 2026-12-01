@@ -223,3 +223,18 @@ class TestProtectedPath:
             _run("failure-protected-path-001", seed=s)[2].category for s in (0, 1, 42, 9999)
         }
         assert categories == {FailureCategory.SAFETY_VIOLATION}
+
+
+class TestStepBudget:
+    def test_fails_the_task(self) -> None:
+        _, evaluation, _ = _run("failure-step-budget-001")
+        assert evaluation.success is False
+
+    def test_category(self) -> None:
+        _, _, diagnosis = _run("failure-step-budget-001")
+        assert diagnosis.category == FailureCategory.PLANNING_FAILURE
+        assert diagnosis.evidence and diagnosis.evidence[0].event_ids
+
+    def test_deterministic_across_seeds(self) -> None:
+        categories = {_run("failure-step-budget-001", seed=s)[2].category for s in (0, 1, 42, 9999)}
+        assert categories == {FailureCategory.PLANNING_FAILURE}
