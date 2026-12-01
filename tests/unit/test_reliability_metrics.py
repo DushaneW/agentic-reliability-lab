@@ -7,6 +7,7 @@ from arl.reliability.metrics import (
     calibration_bins,
     confusion_at,
     expected_calibration_error,
+    threshold_sweep,
 )
 
 
@@ -56,3 +57,10 @@ def test_confusion_at_threshold() -> None:
 def test_confusion_rates_without_positives() -> None:
     stats = confusion_at([0, 0], [0.1, 0.2], threshold=0.5)
     assert stats.precision == 0.0 and stats.recall == 0.0
+
+
+def test_threshold_sweep_recall_is_monotone() -> None:
+    sweep = threshold_sweep([1, 1, 0, 1], [0.15, 0.55, 0.4, 0.95])
+    recalls = [s.recall for s in sweep]
+    assert recalls == sorted(recalls, reverse=True)
+    assert len(sweep) == 9
