@@ -1,0 +1,21 @@
+id: transforms-mean-02
+description: data/readings.txt contains numbers. Write the arithmetic mean of them
+  to result.txt.
+category: tool_use
+difficulty: medium
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: result.txt
+    expected: -9.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    data/readings.txt: -161 170 -26 -155 85 75 -51
+  reference_plan:
+    op: mean
+    input: data/readings.txt
+    output: result.txt
