@@ -24,3 +24,11 @@ def test_names_are_sorted() -> None:
     registry.register(SearchTool({}))
     registry.register(CalculatorTool())
     assert registry.names() == ["calculator", "search"]
+
+
+def test_specs_expose_schema() -> None:
+    registry = ToolRegistry()
+    registry.register(CalculatorTool())
+    (spec,) = registry.specs()
+    assert spec["name"] == "calculator"
+    assert spec["input_schema"]["required"] == ["expression"]
