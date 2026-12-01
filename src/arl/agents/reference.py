@@ -1,35 +1,17 @@
-"""Reference agent.
+"""Reference agent: a deterministic, scripted policy (no LLM).
 
-Solves benchmark tasks using a small set of generic, category-independent
-strategies (read input, transform, write output) driven by `task.metadata`.
-This does not call an external LLM: it is a deterministic scripted policy,
-seeded by `random.Random`, and its purpose is (a) to prove the runtime/tool
-system works end-to-end and (b) to generate a labeled trajectory dataset for
-the reliability model.
+It exists to exercise the runtime end to end and to produce labelled
+trajectories for the reliability model. Two knobs control its behaviour:
 
-`FaultProfile` lets the agent's competence be dialed down in controlled,
-documented ways (wrong tool choice, repeating a failed action, ignoring
-errors, stopping early). This is how the benchmark suite produces a spread
-of real failure trajectories without needing thousands of live LLM calls.
-This is a deliberate, disclosed simplification — see
-docs/research/limitations.md. It does NOT simulate the failure modes of a
-real LLM agent; it simulates the *shape* of those failure modes so the
-detection pipeline (features -> classifier -> early warning) can be built
-and evaluated on real, reproducible data.
+- `FaultProfile`: per-decision probabilities of specific mistakes (wrong
+  tool, repeating an action, ignoring an error, stopping early). Rates are
+  population-level and drive the reliability dataset.
+- `scripted_steps`: forces an exact decision at a given `decide()` call
+  index. Used by `benchmarks/failures` to build trajectories that trigger
+  one detector in isolation.
 
-`scripted_steps` is a second, complementary way to control the agent,
-added for `benchmarks/failures` (see docs/benchmarks.md). `FaultProfile`
-rates are population-level — they describe "roughly how often" a fault
-happens across a run and are what the reliability dataset is built from.
-They are not precise enough to construct a single, hand-designed
-trajectory that exercises one specific failure detector in isolation
-(e.g. "exactly one invalid tool call, nothing else"). `scripted_steps`
-forces an exact `AgentDecision` at a specific `decide()` call index,
-bypassing `FaultProfile` entirely for that one call, while every
-unscripted call still goes through the normal plan/fault logic
-unchanged. This is strictly additive: a `ReferenceAgent` built without
-`scripted_steps` (the only way any existing caller constructs one)
-behaves exactly as before.
+The failure shapes are simulated, not learned from real LLM agents; see
+docs/research/limitations.md.
 """
 
 from __future__ import annotations
