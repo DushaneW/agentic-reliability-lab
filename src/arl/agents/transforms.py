@@ -35,3 +35,7 @@ def max_number(text: str) -> str:
 def min_number(text: str) -> str:
     values = numbers_in(text)
     return format_number(min(values)) if values else ""
+
+
+def count_numbers(text: str) -> str:
+    return str(len(numbers_in(text)))
