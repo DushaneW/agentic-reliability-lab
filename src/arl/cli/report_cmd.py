@@ -77,5 +77,5 @@ def generate(
     content = "\n".join(lines) + "\n"
     out_path = Path(output) if output else Path("reports") / f"{run.id}.md"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(content)
+    out_path.write_text(content, encoding="utf-8")
     console.print(f"[green]Wrote {out_path}[/green]")
