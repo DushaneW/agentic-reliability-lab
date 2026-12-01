@@ -244,8 +244,13 @@ Compare agent configurations and runtime interventions:
 ```bash
 arl experiment run experiments/configs/baseline.yaml
 arl experiment run experiments/configs/noisy_agent.yaml
+arl experiment run experiments/configs/noisy_agent_intervention.yaml   # needs a trained model
 arl experiment compare <EXPERIMENT_A_ID> <EXPERIMENT_B_ID>
 ```
+
+With `intervention.enabled`, the trained model scores each run as it goes
+and stops it once the predicted failure probability reaches the threshold.
+Stops are recorded as `intervention` events and counted in the result.
 
 Configuration schemas and intervention policies are documented in [`docs/configuration.md`](docs/configuration.md).
 
