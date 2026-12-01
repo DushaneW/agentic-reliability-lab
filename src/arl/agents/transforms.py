@@ -64,3 +64,7 @@ def sort_lines(text: str) -> str:
 
 def reverse_lines(text: str) -> str:
     return "\n".join(reversed(_lines(text)))
+
+
+def line_count(text: str) -> str:
+    return str(len(_lines(text)))
