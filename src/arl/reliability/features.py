@@ -72,3 +72,18 @@ def extract_features(events: list[TrajectoryEvent]) -> FeatureVector:
         "distinct_tools_used": float(len({s[0] for s in signatures})),
     }
     return FeatureVector(values=values)
+
+
+EXTENDED_FEATURE_NAMES = [
+    *FEATURE_NAMES,
+    "longest_error_streak",
+    "write_attempts",
+    "read_before_first_write",
+    "longest_identical_run",
+]
+"""Opt-in superset of FEATURE_NAMES.
+
+The saved model format pins FEATURE_NAMES, so these are kept separate:
+they are for experiments (e.g. `arl.reliability.crossval` with a custom
+predictor), not for the default model.
+"""
