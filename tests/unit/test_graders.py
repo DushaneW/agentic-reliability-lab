@@ -67,3 +67,9 @@ def test_file_contains_finds_substring() -> None:
 def test_file_contains_missing_substring() -> None:
     spec = GraderSpec(kind="file_contains", config={"path": "o.txt", "contains": "ERROR"})
     assert not grade(spec, _result({"o.txt": "all good"}))[0]
+
+
+def test_termination_reason_matches() -> None:
+    spec = GraderSpec(kind="termination_reason", config={"reason": "timeout"})
+    assert grade(spec, _result(reason="timeout"))[0]
+    assert not grade(spec, _result(reason="agent_finished"))[0]
