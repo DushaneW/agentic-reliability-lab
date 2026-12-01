@@ -28,3 +28,10 @@ def test_list_runs_filters(tmp_path: Path) -> None:
     assert [r.id for r in repo.list_runs(task_id="t2")] == ["b", "c"]
     assert [r.id for r in repo.list_runs(status=RunStatus.FAILED)] == ["b"]
     assert len(repo.list_runs(limit=2)) == 2
+
+
+def test_metrics_round_trip(tmp_path: Path) -> None:
+    repo = Repository(tmp_path / "arl.db")
+    repo.save_metric(Metric(run_id="r", name="latency", value=0.25))
+    (metric,) = repo.list_metrics("r")
+    assert (metric.name, metric.value) == ("latency", 0.25)
