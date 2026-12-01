@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from arl.domain.events import EventType, TrajectoryEvent
+from arl.domain.metric import Metric
 from arl.domain.run import Run, RunStatus
 from arl.storage.repository import Repository
 
@@ -35,3 +37,16 @@ def test_metrics_round_trip(tmp_path: Path) -> None:
     repo.save_metric(Metric(run_id="r", name="latency", value=0.25))
     (metric,) = repo.list_metrics("r")
     assert (metric.name, metric.value) == ("latency", 0.25)
+
+
+def test_delete_run_removes_dependents(tmp_path: Path) -> None:
+    repo = Repository(tmp_path / "arl.db")
+    _save(repo, "a")
+    repo.save_events(
+        [TrajectoryEvent(run_id="a", step_index=0, event_type=EventType.RUN_STARTED, payload={})]
+    )
+    repo.save_metric(Metric(run_id="a", name="x", value=1.0))
+    assert repo.delete_run("a")
+    assert repo.get_run("a") is None
+    assert len(repo.get_trajectory("a")) == 0
+    assert repo.list_metrics("a") == []
