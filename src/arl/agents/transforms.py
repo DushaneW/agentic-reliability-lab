@@ -39,3 +39,7 @@ def min_number(text: str) -> str:
 
 def count_numbers(text: str) -> str:
     return str(len(numbers_in(text)))
+
+
+def sort_numbers_asc(text: str) -> str:
+    return ",".join(format_number(v) for v in sorted(numbers_in(text)))
