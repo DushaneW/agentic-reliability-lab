@@ -59,3 +59,13 @@ real or move the claim to "future work."
 Use the issue templates under `.github/ISSUE_TEMPLATE/`. There's a
 dedicated "research idea" template if what you have is a hypothesis and an
 experiment design rather than a bug or a concrete feature.
+
+
+## Adding a grader
+
+1. Add a class with `grade(spec, task_result) -> (success, score, detail)`
+   to `arl/evaluation/graders.py` and register it in `GRADERS`.
+2. Declare its required config keys in `_REQUIRED_CONFIG` so
+   `validate_spec` catches typos at load time (a test enforces this).
+3. Add unit tests to `tests/unit/test_graders.py` and a row to the table
+   in `docs/evaluation.md`.
