@@ -18,3 +18,13 @@ def test_count_runs(tmp_path: Path) -> None:
     _save(repo, "a")
     _save(repo, "b")
     assert repo.count_runs() == 2
+
+
+def test_list_runs_filters(tmp_path: Path) -> None:
+    repo = Repository(tmp_path / "arl.db")
+    _save(repo, "a", task_id="t1")
+    _save(repo, "b", task_id="t2", status=RunStatus.FAILED)
+    _save(repo, "c", task_id="t2")
+    assert [r.id for r in repo.list_runs(task_id="t2")] == ["b", "c"]
+    assert [r.id for r in repo.list_runs(status=RunStatus.FAILED)] == ["b"]
+    assert len(repo.list_runs(limit=2)) == 2
