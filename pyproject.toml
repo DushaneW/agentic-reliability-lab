@@ -79,3 +79,12 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["arl"]
+branch = true
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true
