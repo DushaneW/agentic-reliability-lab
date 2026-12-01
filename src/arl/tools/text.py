@@ -70,3 +70,8 @@ class TextTool(Tool):
         pattern = _compile(arguments.get("pattern"))
         lines = self._read(arguments.get("path")).splitlines()
         return "\n".join(line for line in lines if pattern.search(line))
+
+    def _op_count(self, arguments: dict[str, Any]) -> str:
+        pattern = _compile(arguments.get("pattern"))
+        lines = self._read(arguments.get("path")).splitlines()
+        return str(sum(1 for line in lines if pattern.search(line)))
