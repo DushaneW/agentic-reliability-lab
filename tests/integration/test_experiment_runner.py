@@ -3,9 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from arl.agents.reference import FaultProfile
-from arl.domain.experiment import ExperimentConfig
+from arl.domain.experiment import ExperimentConfig, InterventionConfig
 from arl.domain.task import Task
 from arl.experiments.runner import run_experiment
+from arl.reliability.model import ReliabilityModel
 from arl.storage.repository import Repository
 
 
@@ -43,3 +44,21 @@ def test_results_are_persisted(sum_task: Task, tmp_path: Path) -> None:
 def test_mean_tool_calls_counts_calls(sum_task: Task) -> None:
     result = run_experiment("exp-4", _config(), [sum_task])
     assert result.mean_tool_calls == 4.0
+
+
+class _AlwaysFail(ReliabilityModel):
+    def __init__(self) -> None:
+        super().__init__()
+        self.is_trained = True
+
+    def predict_proba(self, feature_vector: list[float]) -> float:
+        return 1.0
+
+
+def test_interventions_are_applied_and_counted(sum_task: Task) -> None:
+    config = _config().model_copy(
+        update={"intervention": InterventionConfig(enabled=True, probability_threshold=0.5)}
+    )
+    result = run_experiment("exp-5", config, [sum_task], reliability_model=_AlwaysFail())
+    assert result.intervention_count == 1
+    assert result.failures == 1
