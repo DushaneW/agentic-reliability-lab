@@ -8,3 +8,8 @@ def test_search_returns_matching_title() -> None:
     result = tool.run({"query": "python"})
     assert result.success
     assert result.output.startswith("- Python:")
+
+
+def test_search_matches_body_text() -> None:
+    tool = SearchTool({"Doc": "the answer is forty-two"})
+    assert "Doc" in tool.run({"query": "answer"}).output
