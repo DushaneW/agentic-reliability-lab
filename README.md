@@ -160,8 +160,10 @@ smoke-002   e1a3ad1b  PASS    5
 
 ### 2. Inspect Trajectories
 ```bash
-$ arl runs list
-$ arl runs inspect <RUN_ID>
+$ arl runs list --failed
+$ arl runs inspect <RUN_ID>      # an unambiguous id prefix is enough
+$ arl runs stats                 # pass rate per task, failure categories
+$ arl runs export runs.jsonl     # JSONL for `arl reliability score` or other tools
 ```
 
 ### 3. Launch the Local Telemetry Dashboard
