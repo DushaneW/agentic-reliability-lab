@@ -11,3 +11,8 @@ def test_register_rejects_duplicate_names() -> None:
     registry.register(CalculatorTool())
     with pytest.raises(ValueError, match="already registered"):
         registry.register(CalculatorTool())
+
+
+def test_get_unknown_tool_raises_key_error() -> None:
+    with pytest.raises(KeyError):
+        ToolRegistry().get("missing")
