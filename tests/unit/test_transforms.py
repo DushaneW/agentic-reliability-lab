@@ -15,3 +15,7 @@ def test_format_number_drops_trailing_zero() -> None:
 def test_max_and_min() -> None:
     assert max_number("3 -1 7") == "7"
     assert min_number("3 -1 7") == "-1"
+
+
+def test_max_of_empty_input_is_empty() -> None:
+    assert max_number("no numbers") == ""
