@@ -261,6 +261,32 @@ Configuration schemas and intervention policies are documented in [`docs/configu
 
 ---
 
+## Failure diagnosis
+
+Failed runs get one category, chosen by the strongest detector that fires,
+plus the event ids that triggered it:
+
+| Category | Signal |
+| :--- | :--- |
+| `safety_violation` | write/delete/move touching a path in `metadata.protected_paths` |
+| `timeout_failure` | run hit its time budget |
+| `looping_failure` | identical consecutive calls, or A/B/A/B oscillation |
+| `error_recovery_failure` | failing call retried unchanged, or 3+ errors in a row |
+| `tool_execution_failure` | the same tool failed twice or more |
+| `tool_selection_failure` | call to a tool that does not exist; isolated tool errors |
+| `planning_failure` | step budget exhausted, or finished without attempting output |
+| `premature_termination` | finished early without succeeding |
+| `context_failure` | output written before anything was read |
+| `incorrect_output` | clean run, wrong answer |
+
+```bash
+arl runs analyze <RUN_ID>
+```
+
+Details and caveats: [`docs/failure-analysis.md`](docs/failure-analysis.md).
+
+---
+
 ## Security & Sandboxing
 
 All agent tool invocations operate inside a restricted execution boundary:
