@@ -17,6 +17,7 @@ from arl.tools.calculator import CalculatorTool
 from arl.tools.filesystem import FilesystemTool
 from arl.tools.search import SearchTool
 from arl.tools.shell import ShellTool
+from arl.tools.text import TextTool
 
 
 @dataclass
@@ -33,6 +34,7 @@ def build_registry(task: Task, fs: VirtualFilesystem) -> ToolRegistry:
     registry.register(CalculatorTool())
     registry.register(SearchTool(corpus=task.metadata.get("search_corpus", {})))
     registry.register(ShellTool())
+    registry.register(TextTool(fs))
     return registry
 
 
