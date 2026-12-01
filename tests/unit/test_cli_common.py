@@ -29,3 +29,7 @@ def test_resolve_run_by_unique_prefix(tmp_path: Path) -> None:
 def test_resolve_run_rejects_ambiguous_prefix(tmp_path: Path) -> None:
     repo = _repo_with(tmp_path, "abc123", "abd456")
     assert resolve_run(repo, "ab") is None
+
+
+def test_resolve_run_unknown(tmp_path: Path) -> None:
+    assert resolve_run(_repo_with(tmp_path), "zzz") is None
