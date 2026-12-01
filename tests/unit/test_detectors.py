@@ -103,3 +103,21 @@ def test_diagnosis_prefers_specific_detectors_over_incorrect_output() -> None:
     events.append(_finished(3))
     diagnosis = diagnose(task, Trajectory(run_id="r1", events=events), evaluation)
     assert diagnosis.category == FailureCategory.INCORRECT_OUTPUT
+
+
+def _result_event(step: int, tool: str) -> TrajectoryEvent:
+    return TrajectoryEvent(
+        run_id="r1",
+        step_index=step,
+        event_type=EventType.TOOL_RESULT,
+        payload={"kind": "tool_result", "tool_name": tool, "success": True, "result_summary": "ok"},
+    )
+
+
+def _finish_event(step: int, reason: str = "agent_finished") -> TrajectoryEvent:
+    return TrajectoryEvent(
+        run_id="r1",
+        step_index=step,
+        event_type=EventType.RUN_FINISHED,
+        payload={"kind": "run_lifecycle", "reason": reason},
+    )
