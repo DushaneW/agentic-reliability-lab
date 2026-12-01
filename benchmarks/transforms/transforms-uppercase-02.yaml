@@ -1,0 +1,19 @@
+id: transforms-uppercase-02
+description: headline.txt holds a headline. Write it in upper case to shout.txt.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: file_equals
+  config:
+    path: shout.txt
+    expected: GOLF OSCAR NOVEMBER DELTA LIMA INDIA
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    headline.txt: Golf Oscar November Delta Lima India
+  reference_plan:
+    op: uppercase
+    input: headline.txt
+    output: shout.txt
