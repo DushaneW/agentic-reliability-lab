@@ -7,6 +7,7 @@ docs/security.md for the sandbox model and its actual limits.
 
 from __future__ import annotations
 
+import time
 from abc import ABC, abstractmethod
 from typing import Any
 
@@ -40,8 +41,6 @@ class Tool(ABC):
         raise NotImplementedError
 
     def run(self, arguments: dict[str, Any]) -> ToolResult:
-        import time
-
         start = time.monotonic()
         try:
             output = self.execute(arguments)
