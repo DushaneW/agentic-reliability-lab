@@ -1,0 +1,20 @@
+id: transforms-max-01
+description: input.txt contains numbers. Write the largest of them to output.txt.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: output.txt
+    expected: 163.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    input.txt: 163 -12 -14 36 16
+  reference_plan:
+    op: max
+    input: input.txt
+    output: output.txt
