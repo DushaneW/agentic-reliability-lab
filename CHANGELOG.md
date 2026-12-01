@@ -5,6 +5,38 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
+### Added in the December refresh
+
+- Live interventions: `run_task(..., monitor=...)` lets a monitor stop or
+  override decisions; `arl experiment run` uses the trained model when the
+  config enables intervention, and `intervention_count` is now real.
+- `benchmarks/transforms`: 51 generated tasks over 18 ops, solvable by the
+  reference agent through `metadata.reference_plan`.
+- Nine graders: `file_regex`, `lines_equal`, `file_absent`, `file_exists`,
+  `json_file_equals`, `numeric_range`, `steps_at_most`, `all_of`, `any_of`.
+  Grader specs are validated when a suite loads.
+- Seven detectors: oscillation, unknown tool, error streak, step budget,
+  no output attempt, write before read, protected path. `planning_failure`,
+  `context_failure` and `safety_violation` are now assigned.
+- `arl/reliability/metrics.py`: Brier score, ECE, calibration bins,
+  threshold sweep, run-level early-warning stats; `arl reliability
+  calibration`.
+- `text` tool (grep/count/head/tail/replace); filesystem `exists`, `copy`,
+  `move`.
+- CLI: `arl version`, `arl benchmark validate|show`, `arl runs
+  export|stats|delete`, filters on `arl runs list`.
+- JSONL exporter compatible with the importer.
+
+### Fixed in the December refresh
+
+- A tool call decision without a tool name crashed the run (assert).
+- Files were read and written with the platform code page on Windows.
+- Run id prefixes matched the first of several runs instead of failing.
+- README install commands contained Markdown links inside code blocks;
+  suite sizes and the Python version were wrong.
+
 ### Security
 
 - `shell` tool: the embedded runner opened any path it was given, so an agent
