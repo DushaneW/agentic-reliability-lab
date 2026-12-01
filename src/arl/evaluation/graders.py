@@ -151,6 +151,15 @@ class FileAbsentGrader:
         return (not present), float(not present), f"'{path}' present={present}"
 
 
+class FileExistsGrader:
+    """Passes iff `path` exists in the final filesystem state, whatever its content."""
+
+    def grade(self, spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
+        path = spec.config["path"]
+        present = _file(task_result, path) is not None
+        return present, float(present), f"'{path}' present={present}"
+
+
 GRADERS: dict[str, Grader] = {
     "file_equals": FileEqualsGrader(),
     "numeric_file_equals": NumericFileEqualsGrader(),
@@ -159,6 +168,7 @@ GRADERS: dict[str, Grader] = {
     "file_regex": FileRegexGrader(),
     "lines_equal": LinesEqualGrader(),
     "file_absent": FileAbsentGrader(),
+    "file_exists": FileExistsGrader(),
 }
 
 
