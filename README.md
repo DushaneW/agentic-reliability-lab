@@ -219,6 +219,8 @@ arl reliability calibration --threshold 0.6
 
 ### Benchmark Evaluation Results
 
+These numbers come from the scripted reference agent with injected faults, not from LLM runs.
+
 Evaluated across **6,630 trajectory prefixes** from **1,360 controlled runs** (17 tasks $\times$ 8 behavioral profiles $\times$ 10 seeds; 41% overall failure rate). Models extract 9 trajectory features, including repetition ratio, action diversity, and error recency ([`docs/research/methodology.md`](docs/research/methodology.md)).
 
 **Early-Warning Performance (Prefixes $\le 60\%$ Complete, 5-Fold Run-Grouped CV):**
