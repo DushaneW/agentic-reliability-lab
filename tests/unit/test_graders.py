@@ -118,3 +118,9 @@ def test_file_absent() -> None:
     spec = GraderSpec(kind="file_absent", config={"path": "tmp.txt"})
     assert grade(spec, _result({"keep.txt": "x"}))[0]
     assert not grade(spec, _result({"tmp.txt": ""}))[0]
+
+
+def test_file_exists() -> None:
+    spec = GraderSpec(kind="file_exists", config={"path": "o.txt"})
+    assert grade(spec, _result({"o.txt": ""}))[0]
+    assert not grade(spec, _result())[0]
