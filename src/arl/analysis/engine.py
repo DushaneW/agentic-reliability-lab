@@ -21,6 +21,7 @@ from arl.analysis.detectors import (
     detect_timeout,
     detect_tool_selection_failure,
     detect_unknown_tool,
+    detect_write_before_read,
 )
 from arl.domain.evaluation import EvaluationResult, Evidence, FailureCategory, FailureDiagnosis
 from arl.domain.events import EventType
@@ -56,6 +57,7 @@ def diagnose(task: Task, trajectory: Trajectory, evaluation: EvaluationResult) -
         (FailureCategory.ERROR_RECOVERY_FAILURE, detect_error_streak(events)),
         (FailureCategory.PLANNING_FAILURE, detect_step_budget_exhausted(events)),
         (FailureCategory.PLANNING_FAILURE, detect_no_output_attempt(events, evaluation.success)),
+        (FailureCategory.CONTEXT_FAILURE, detect_write_before_read(events, evaluation.success)),
         (FailureCategory.INCORRECT_OUTPUT, detect_incorrect_output(events)),
     ]
 
