@@ -19,3 +19,9 @@ def _check(y_true: Sequence[int], y_prob: Sequence[float]) -> None:
         raise ValueError("y_true and y_prob must have the same length")
     if not y_true:
         raise ValueError("need at least one example")
+
+
+def brier_score(y_true: Sequence[int], y_prob: Sequence[float]) -> float:
+    """Mean squared error between predicted probability and the 0/1 outcome."""
+    _check(y_true, y_prob)
+    return sum((p - y) ** 2 for y, p in zip(y_true, y_prob, strict=True)) / len(y_true)
