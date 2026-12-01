@@ -154,3 +154,9 @@ def test_benchmark_validate_reports_bad_suite(tmp_path: Path) -> None:
     (tmp_path / "bad.yaml").write_text("id: x\n", encoding="utf-8")
     result = runner.invoke(app, ["benchmark", "validate", str(tmp_path)])
     assert result.exit_code == 1
+
+
+def test_benchmark_show() -> None:
+    result = runner.invoke(app, ["benchmark", "show", "benchmarks/smoke", "smoke-001"])
+    assert result.exit_code == 0
+    assert "grader:" in result.output and "input.txt" in result.output
