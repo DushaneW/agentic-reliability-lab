@@ -263,11 +263,11 @@ See [`SECURITY.md`](SECURITY.md) for the threat model and security guidelines.
 
 ## Development & Quality Assurance
 
-ARL uses static typing (`mypy --strict`), `ruff` formatting, and a 128-test suite covering unit, integration, and end-to-end pipelines.
+ARL uses `mypy --strict`, `ruff`, and a pytest suite with unit, integration and end-to-end tests.
 
 ```bash
 make install      # Install package and development dependencies
-make test         # Run the full pytest suite (128 unit, integration & E2E tests)
+make test         # Run the pytest suite
 make lint         # Run ruff static linter
 make typecheck    # Run mypy --strict across the arl package
 make check        # Execute lint, typecheck, and test suites sequentially
