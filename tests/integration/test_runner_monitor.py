@@ -25,3 +25,10 @@ def test_monitor_can_stop_a_run(sum_task: Task) -> None:
     (event,) = outcome.trajectory.of_type(EventType.INTERVENTION)
     assert event.payload["intervention_type"] == "stop"
     assert event.payload["triggered_by_probability"] == 0.9
+
+
+def test_passive_monitor_changes_nothing(sum_task: Task) -> None:
+    run = Run(task_id=sum_task.id, agent_name="reference")
+    outcome = run_task(sum_task, ReferenceAgent(), run, monitor=_stop_after(10_000))
+    assert outcome.task_result.terminated_reason == "agent_finished"
+    assert not outcome.trajectory.of_type(EventType.INTERVENTION)
