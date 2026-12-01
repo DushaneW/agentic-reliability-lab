@@ -42,3 +42,20 @@ instead of letting it keep burning steps. Read
 `docs/research/limitations.md` before assuming this "fixes" failing
 runs — it only reduces wasted steps on runs already headed for the label
 it predicts; it cannot make a failing run succeed.
+
+
+## Calibration and early warning
+
+AUROC only says whether failing runs rank above passing ones. Two more
+questions matter when the score drives an intervention:
+
+- **Is the probability calibrated?** `arl/reliability/metrics.py` provides
+  `brier_score`, `expected_calibration_error` and `calibration_bins`
+  (equal-width bins for a reliability diagram). `arl reliability train`
+  now records Brier score and ECE in the metrics file.
+- **How early does the warning arrive, and at what cost?** `early_warning`
+  folds prefix-level predictions into run-level numbers at one threshold:
+  share of failing runs detected, the average point in the run where the
+  first alarm fired, and the share of passing runs that raised a false
+  alarm. `threshold_sweep` and `threshold_for_recall` help pick the
+  threshold.
