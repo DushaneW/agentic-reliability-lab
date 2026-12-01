@@ -85,3 +85,8 @@ def test_early_warning_detection_and_false_alarms() -> None:
     assert stats.detected_runs == 2 and stats.failing_runs == 2
     assert stats.mean_detection_fraction == pytest.approx(0.4)
     assert stats.false_alarm_runs == 1 and stats.false_alarm_rate == 1.0
+
+
+def test_early_warning_ignores_input_order() -> None:
+    a = early_warning(["r", "r"], [0.6, 0.2], [1, 1], [0.9, 0.9], 0.5)
+    assert a.mean_detection_fraction == 0.2
