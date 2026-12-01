@@ -86,3 +86,10 @@ def test_file_regex_search() -> None:
     spec = GraderSpec(kind="file_regex", config={"path": "o.txt", "pattern": r"\d{3}"})
     assert grade(spec, _result({"o.txt": "code 404 found"}))[0]
     assert not grade(spec, _result({"o.txt": "code 4"}))[0]
+
+
+def test_file_regex_fullmatch() -> None:
+    config = {"path": "o.txt", "pattern": r"\d+", "fullmatch": True}
+    spec = GraderSpec(kind="file_regex", config=config)
+    assert grade(spec, _result({"o.txt": "123\n"}))[0]
+    assert not grade(spec, _result({"o.txt": "123 apples"}))[0]
