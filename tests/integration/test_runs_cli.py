@@ -111,3 +111,10 @@ def test_runs_export_round_trips(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     (trajectory,) = load_jsonl(out)
     assert trajectory.success is True
+
+
+def test_runs_stats(tmp_path: Path) -> None:
+    db = _seed_db(tmp_path)
+    result = runner.invoke(app, ["runs", "stats", "--db", db])
+    assert result.exit_code == 0
+    assert "1/1 evaluated runs passed" in result.output
