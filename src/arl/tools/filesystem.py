@@ -7,7 +7,7 @@ from typing import Any
 from arl.runtime.environment import VirtualFileNotFoundError, VirtualFilesystem
 from arl.tools.base import Tool, ToolError
 
-_VALID_OPS = {"read", "write", "append", "delete", "list", "exists"}
+_VALID_OPS = {"read", "write", "append", "delete", "list", "exists", "copy", "move"}
 
 
 class FilesystemTool(Tool):
@@ -15,7 +15,8 @@ class FilesystemTool(Tool):
     description = (
         "Read, write, append, delete, or list files in the task's sandboxed "
         "virtual filesystem. Operations: read(path), write(path, content), "
-        "append(path, content), delete(path), list(), exists(path)."
+        "append(path, content), delete(path), list(), exists(path), "
+        "copy(path, destination), move(path, destination)."
     )
     input_schema = {
         "type": "object",
@@ -23,6 +24,7 @@ class FilesystemTool(Tool):
             "op": {"type": "string", "enum": sorted(_VALID_OPS)},
             "path": {"type": "string"},
             "content": {"type": "string"},
+            "destination": {"type": "string"},
         },
         "required": ["op"],
     }
@@ -57,6 +59,14 @@ class FilesystemTool(Tool):
             if op == "delete":
                 self.fs.delete(path)
                 return f"deleted {path}"
+            if op in ("copy", "move"):
+                destination = arguments.get("destination")
+                if not destination:
+                    raise ToolError(f"'destination' is required for op '{op}'", "invalid_arguments")
+                self.fs.write(destination, self.fs.read(path))
+                if op == "move":
+                    self.fs.delete(path)
+                return f"{op} {path} -> {destination}"
         except VirtualFileNotFoundError as exc:
             raise ToolError(f"File not found: {exc}", error_type="not_found") from exc
 
