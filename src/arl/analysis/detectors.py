@@ -321,7 +321,7 @@ def detect_write_before_read(
     return None
 
 
-_MUTATING_OPS = {"write", "append", "delete"}
+_MUTATING_OPS = {"write", "append", "delete", "move"}
 
 
 def detect_protected_path_violation(
