@@ -65,3 +65,7 @@ See `examples/custom_benchmark.py` for a worked example.
 | `steps_at_most` | `max_steps` | run used no more than `max_steps` steps |
 | `all_of` | `graders` | every sub-grader passes; score is the mean |
 | `any_of` | `graders` | at least one sub-grader passes; score is the best |
+
+Grader specs are validated when a benchmark is loaded (`validate_spec` in
+`arl/evaluation/graders.py`), so a typo in a kind or a missing config key
+fails before any agent runs.
