@@ -70,7 +70,17 @@ def run_task(task: Task, agent: Agent, run: Run) -> RunOutcome:
             terminated_reason = "agent_finished"
             break
 
-        assert decision.tool_name is not None
+        if not decision.tool_name:
+            recorder.record(
+                EventType.TOOL_ERROR,
+                {
+                    "kind": "tool_error",
+                    "tool_name": "",
+                    "error_type": "missing_tool_name",
+                    "message": "agent requested a tool call without naming a tool",
+                },
+            )
+            continue
         arguments = decision.arguments or {}
         recorder.record(
             EventType.TOOL_CALL,
