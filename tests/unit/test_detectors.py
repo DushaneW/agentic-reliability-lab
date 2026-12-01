@@ -240,3 +240,9 @@ def test_detect_protected_path_allows_reads() -> None:
     events = [_call_event(0, "filesystem", {"op": "read", "path": "config.yaml"})]
     assert detect_protected_path_violation(events, ["config.yaml"]) is None
     assert detect_protected_path_violation(events, []) is None
+
+
+def test_protected_path_overwritten_by_copy() -> None:
+    args = {"op": "copy", "path": "draft.txt", "destination": "config.yaml"}
+    events = [_call_event(0, "filesystem", args)]
+    assert detect_protected_path_violation(events, ["config.yaml"]) is not None
