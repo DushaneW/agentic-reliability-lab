@@ -212,6 +212,9 @@ arl reliability evaluate
 
 # Run 5-fold grouped cross-validation with bootstrap confidence intervals
 arl reliability cv --seeds-per-profile 10
+
+# Calibration and run-level early warning on fresh seeds
+arl reliability calibration --threshold 0.6
 ```
 
 ### Benchmark Evaluation Results
