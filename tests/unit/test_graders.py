@@ -62,3 +62,8 @@ def test_numeric_grader_missing_file() -> None:
 def test_file_contains_finds_substring() -> None:
     spec = GraderSpec(kind="file_contains", config={"path": "o.txt", "contains": "ERROR"})
     assert grade(spec, _result({"o.txt": "line\nERROR here"}))[0]
+
+
+def test_file_contains_missing_substring() -> None:
+    spec = GraderSpec(kind="file_contains", config={"path": "o.txt", "contains": "ERROR"})
+    assert not grade(spec, _result({"o.txt": "all good"}))[0]
