@@ -56,3 +56,7 @@ def _lines(text: str) -> list[str]:
 def unique_lines(text: str) -> str:
     """Non-empty lines, first occurrence kept, original order preserved."""
     return "\n".join(dict.fromkeys(_lines(text)))
+
+
+def sort_lines(text: str) -> str:
+    return "\n".join(sorted(_lines(text)))
