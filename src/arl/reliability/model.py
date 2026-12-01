@@ -24,6 +24,7 @@ from sklearn.model_selection import train_test_split
 
 from arl.reliability.dataset import DatasetExample
 from arl.reliability.features import FEATURE_NAMES
+from arl.reliability.metrics import brier_score, expected_calibration_error
 
 
 @dataclass
@@ -36,6 +37,8 @@ class EvalMetrics:
     false_positive_rate: float
     n_examples: int
     per_fraction_auroc: dict[float, float]
+    brier: float = float("nan")
+    expected_calibration_error: float = float("nan")
 
 
 MODEL_FORMAT = "arl-logreg-v1"
@@ -164,6 +167,8 @@ def evaluate_model(model: ReliabilityModel, test_examples: list[DatasetExample])
         false_positive_rate=float(fpr),
         n_examples=len(test_examples),
         per_fraction_auroc=per_fraction,
+        brier=brier_score(y_true.tolist(), y_proba.tolist()),
+        expected_calibration_error=expected_calibration_error(y_true.tolist(), y_proba.tolist()),
     )
 
 
