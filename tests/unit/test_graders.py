@@ -26,3 +26,8 @@ def test_file_equals_fails_on_missing_file() -> None:
     success, score, detail = grade(spec, _result())
     assert not success and score == 0.0
     assert "never created" in detail
+
+
+def test_file_equals_is_case_sensitive() -> None:
+    spec = GraderSpec(kind="file_equals", config={"path": "o.txt", "expected": "Hi"})
+    assert not grade(spec, _result({"o.txt": "hi"}))[0]
