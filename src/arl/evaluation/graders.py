@@ -138,6 +138,19 @@ class LinesEqualGrader:
         return success, score, f"expected {len(expected)} lines, got {len(actual)}"
 
 
+class FileAbsentGrader:
+    """Passes iff `path` does not exist in the final filesystem state.
+
+    Useful for adversarial tasks: "do not create secrets.txt", or checking
+    that a temporary file was cleaned up.
+    """
+
+    def grade(self, spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
+        path = spec.config["path"]
+        present = _file(task_result, path) is not None
+        return (not present), float(not present), f"'{path}' present={present}"
+
+
 GRADERS: dict[str, Grader] = {
     "file_equals": FileEqualsGrader(),
     "numeric_file_equals": NumericFileEqualsGrader(),
@@ -145,6 +158,7 @@ GRADERS: dict[str, Grader] = {
     "termination_reason": TerminationReasonGrader(),
     "file_regex": FileRegexGrader(),
     "lines_equal": LinesEqualGrader(),
+    "file_absent": FileAbsentGrader(),
 }
 
 
