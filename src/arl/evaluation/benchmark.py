@@ -16,7 +16,7 @@ def load_benchmark(path: str | Path) -> list[Task]:
 
     tasks: list[Task] = []
     for task_file in sorted(directory.glob("*.yaml")):
-        with task_file.open() as f:
+        with task_file.open(encoding="utf-8") as f:
             raw = yaml.safe_load(f)
         tasks.append(Task.model_validate(raw))
 
