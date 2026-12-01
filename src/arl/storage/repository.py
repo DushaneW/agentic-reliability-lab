@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime
 from pathlib import Path
 
-from arl.domain.evaluation import EvaluationResult, FailureDiagnosis
-from arl.domain.events import TrajectoryEvent
+from arl.domain.evaluation import EvaluationResult, Evidence, FailureCategory, FailureDiagnosis
+from arl.domain.events import EventType, TrajectoryEvent
 from arl.domain.experiment import Experiment, ExperimentResult
 from arl.domain.metric import Metric
-from arl.domain.run import Run, Trajectory
+from arl.domain.run import Run, RunStatus, Trajectory
 from arl.domain.task import TaskResult
 from arl.storage.schema import connect, init_db
 
@@ -189,8 +190,6 @@ class Repository:
         ).fetchone()
         if row is None:
             return None
-        from arl.domain.evaluation import Evidence, FailureCategory
-
         return FailureDiagnosis(
             run_id=row["run_id"],
             category=FailureCategory(row["category"]),
@@ -260,10 +259,6 @@ class Repository:
 
 
 def _row_to_run(row: sqlite3.Row) -> Run:
-    from datetime import datetime
-
-    from arl.domain.run import RunStatus
-
     return Run(
         id=row["id"],
         task_id=row["task_id"],
@@ -278,10 +273,6 @@ def _row_to_run(row: sqlite3.Row) -> Run:
 
 
 def _row_to_event(row: sqlite3.Row) -> TrajectoryEvent:
-    from datetime import datetime
-
-    from arl.domain.events import EventType
-
     return TrajectoryEvent(
         id=row["id"],
         run_id=row["run_id"],
