@@ -165,3 +165,9 @@ def test_benchmark_show() -> None:
 def test_benchmark_show_unknown_task() -> None:
     result = runner.invoke(app, ["benchmark", "show", "benchmarks/smoke", "nope"])
     assert result.exit_code == 1
+
+
+def test_version_command() -> None:
+    result = runner.invoke(app, ["version"])
+    assert result.exit_code == 0
+    assert result.output.strip()
