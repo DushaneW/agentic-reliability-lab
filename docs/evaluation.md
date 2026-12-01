@@ -61,3 +61,4 @@ See `examples/custom_benchmark.py` for a worked example.
 | `file_absent` | `path` | file does not exist at the end of the run |
 | `file_exists` | `path` | file exists, any content |
 | `json_file_equals` | `path`, `expected` | parsed JSON equals `expected` |
+| `numeric_range` | `path`, `min`, `max` | number within the (optional) bounds |
