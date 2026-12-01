@@ -250,3 +250,41 @@ def grade(spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
     if spec.kind not in GRADERS:
         raise ValueError(f"Unknown grader kind: {spec.kind}")
     return GRADERS[spec.kind].grade(spec, task_result)
+
+
+def known_grader_kinds() -> list[str]:
+    return sorted(GRADERS)
+
+
+def validate_spec(spec: GraderSpec) -> list[str]:
+    """Static problems with a grader spec, found before any run starts."""
+    problems: list[str] = []
+    if spec.kind not in GRADERS:
+        return [f"unknown grader kind {spec.kind!r}"]
+    if spec.kind in {"all_of", "any_of"}:
+        subs = spec.config.get("graders")
+        if not isinstance(subs, list) or not subs:
+            return [f"{spec.kind} needs a non-empty 'graders' list"]
+        for sub in subs:
+            problems += validate_spec(GraderSpec.model_validate(sub))
+        return problems
+    required = _REQUIRED_CONFIG.get(spec.kind, ())
+    problems += [
+        f"{spec.kind} is missing config key {key!r}" for key in required if key not in spec.config
+    ]
+    return problems
+
+
+_REQUIRED_CONFIG: dict[str, tuple[str, ...]] = {
+    "file_equals": ("path", "expected"),
+    "numeric_file_equals": ("path", "expected"),
+    "file_contains": ("path", "contains"),
+    "termination_reason": ("reason",),
+    "file_regex": ("path", "pattern"),
+    "lines_equal": ("path", "expected"),
+    "file_absent": ("path",),
+    "file_exists": ("path",),
+    "json_file_equals": ("path", "expected"),
+    "numeric_range": ("path",),
+    "steps_at_most": ("max_steps",),
+}
