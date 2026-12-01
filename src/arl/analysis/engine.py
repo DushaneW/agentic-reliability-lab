@@ -18,6 +18,7 @@ from arl.analysis.detectors import (
     detect_tool_selection_failure,
 )
 from arl.domain.evaluation import EvaluationResult, Evidence, FailureCategory, FailureDiagnosis
+from arl.domain.events import EventType
 from arl.domain.run import Trajectory
 from arl.domain.task import Task
 
@@ -55,7 +56,7 @@ def diagnose(task: Task, trajectory: Trajectory, evaluation: EvaluationResult) -
         if finding is not None and finding.weight > best_weight:
             best_category, best_finding, best_weight = category, finding, finding.weight
 
-    wasted = sum(1 for e in events if e.event_type.value == "tool_error")
+    wasted = sum(1 for e in events if e.event_type == EventType.TOOL_ERROR)
     if best_finding is None:
         return FailureDiagnosis(
             run_id=evaluation.run_id,
