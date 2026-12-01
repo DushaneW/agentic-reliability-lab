@@ -1,0 +1,20 @@
+id: transforms-mean-01
+description: input.txt contains numbers. Write the arithmetic mean of them to output.txt.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: output.txt
+    expected: 68.6
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    input.txt: -18 -8 181 62 126
+  reference_plan:
+    op: mean
+    input: input.txt
+    output: output.txt
