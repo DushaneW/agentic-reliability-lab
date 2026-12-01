@@ -5,7 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from arl.agents.reference import agent_from_task_metadata
+from arl.agents.reference import (
+    FaultProfile,
+    ReferenceAgent,
+    ReferencePlan,
+    agent_from_task_metadata,
+)
 from arl.domain.run import Run
 from arl.domain.task import Task, TaskResult
 from arl.evaluation.benchmark import load_benchmark
@@ -54,3 +59,13 @@ def test_generated_files_match_generator() -> None:
     for task in gen.build_tasks():
         on_disk = Path(SUITE, f"{task['id']}.yaml").read_text(encoding="utf-8")
         assert on_disk == gen.render(task), task["id"]
+
+
+def test_early_stop_agent_fails_transforms() -> None:
+    task = load_benchmark(SUITE)[0]
+    agent = ReferenceAgent(
+        fault_profile=FaultProfile(premature_termination_rate=1.0),
+        plan=ReferencePlan.from_metadata(task.metadata),
+    )
+    outcome = run_task(task, agent, Run(task_id=task.id, agent_name=agent.name))
+    assert not evaluate(task, outcome.task_result).success
