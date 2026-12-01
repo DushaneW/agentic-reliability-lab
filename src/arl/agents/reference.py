@@ -168,7 +168,7 @@ class ReferenceAgent(Agent):
             return AgentDecision(
                 kind=ActionKind.TOOL_CALL,
                 tool_name="filesystem",
-                arguments={"op": "read", "path": "input.txt"},
+                arguments={"op": "read", "path": self.plan.input_path},
                 rationale="read task input",
             )
         if n == 2:
@@ -185,7 +185,11 @@ class ReferenceAgent(Agent):
             return AgentDecision(
                 kind=ActionKind.TOOL_CALL,
                 tool_name="filesystem",
-                arguments={"op": "write", "path": "output.txt", "content": result_value},
+                arguments={
+                    "op": "write",
+                    "path": self.plan.output_path,
+                    "content": result_value,
+                },
                 rationale="write result",
             )
         return None
