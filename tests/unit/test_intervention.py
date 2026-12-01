@@ -44,3 +44,9 @@ def test_low_probability_passes_through() -> None:
     config = InterventionConfig(enabled=True, probability_threshold=0.6)
     outcome = maybe_intervene(TOOL, _history(3), _FixedModel(0.2), config)
     assert not outcome.intervened and outcome.predicted_probability == 0.2
+
+
+def test_short_history_is_not_scored() -> None:
+    config = InterventionConfig(enabled=True)
+    outcome = maybe_intervene(TOOL, _history(1), _FixedModel(0.99), config)
+    assert not outcome.intervened and outcome.predicted_probability is None
