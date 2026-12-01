@@ -64,6 +64,8 @@ def train(
                 "recall": metrics.recall,
                 "f1": metrics.f1,
                 "false_positive_rate": metrics.false_positive_rate,
+                "brier": metrics.brier,
+                "expected_calibration_error": metrics.expected_calibration_error,
                 "n_test_examples": metrics.n_examples,
                 "n_train_examples": len(train_examples),
                 "per_fraction_auroc": metrics.per_fraction_auroc,
