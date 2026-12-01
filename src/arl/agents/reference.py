@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from arl.agents.base import ActionKind, Agent, AgentDecision
+from arl.agents.transforms import LOCAL_TRANSFORMS
 from arl.domain.events import EventType, TrajectoryEvent
 from arl.domain.task import Task
 
@@ -41,6 +42,41 @@ class FaultProfile:
             and self.repeat_action_rate == 0
             and self.ignore_error_rate == 0
             and self.premature_termination_rate == 0
+        )
+
+
+CALCULATOR_OPS = ("sum", "product", "mean")
+SUPPORTED_OPS = (*CALCULATOR_OPS, *sorted(LOCAL_TRANSFORMS))
+
+
+@dataclass(frozen=True)
+class ReferencePlan:
+    """What the agent does with the task input.
+
+    Calculator ops (`sum`, `product`, `mean`) build an expression and call
+    the calculator tool before writing. Every other op is a local transform
+    from `arl.agents.transforms`, written directly to the output file.
+    """
+
+    op: str = "sum"
+    input_path: str = "input.txt"
+    output_path: str = "output.txt"
+
+    def __post_init__(self) -> None:
+        if self.op not in SUPPORTED_OPS:
+            raise ValueError(f"unsupported reference op {self.op!r}")
+
+    @property
+    def uses_calculator(self) -> bool:
+        return self.op in CALCULATOR_OPS
+
+    @classmethod
+    def from_metadata(cls, metadata: dict[str, Any]) -> ReferencePlan:
+        raw = metadata.get("reference_plan") or {}
+        return cls(
+            op=raw.get("op", "sum"),
+            input_path=raw.get("input", "input.txt"),
+            output_path=raw.get("output", "output.txt"),
         )
 
 
