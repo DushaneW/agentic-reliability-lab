@@ -16,11 +16,22 @@ console = Console()
 
 
 @app.command("list")
-def list_runs(db: str = typer.Option("arl.db", help="SQLite database path")) -> None:
+def list_runs(
+    db: str = typer.Option("arl.db", help="SQLite database path"),
+    task: str = typer.Option("", help="Only runs of this task id"),
+    failed: bool = typer.Option(False, "--failed", help="Only runs whose evaluation failed"),
+    limit: int = typer.Option(0, help="Show at most this many runs (0 = all)"),
+) -> None:
+    """List stored runs with their evaluation result."""
     repo = Repository(db)
-    runs = repo.list_runs()
+    runs = repo.list_runs(task_id=task or None)
     evaluations = {e.run_id: e for e in repo.list_evaluation_results()}
     repo.close()
+
+    if failed:
+        runs = [r for r in runs if r.id in evaluations and not evaluations[r.id].success]
+    if limit > 0:
+        runs = runs[:limit]
 
     if not runs:
         console.print("[yellow]No runs found. Run `arl benchmark run <path>` first.[/yellow]")
