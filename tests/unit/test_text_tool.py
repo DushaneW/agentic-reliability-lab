@@ -43,3 +43,8 @@ def test_invalid_pattern_is_an_argument_error() -> None:
 def test_overlong_pattern_is_rejected() -> None:
     result = _tool().run({"op": "grep", "path": "app.log", "pattern": "a" * 500})
     assert not result.success
+
+
+def test_missing_file_is_not_found() -> None:
+    result = _tool().run({"op": "head", "path": "nope.log"})
+    assert (result.error or "").startswith("not_found")
