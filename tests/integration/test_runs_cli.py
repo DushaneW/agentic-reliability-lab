@@ -132,3 +132,11 @@ def test_runs_delete(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     with Repository(db) as repo:
         assert repo.count_runs() == 0
+
+
+def test_runs_delete_declined(tmp_path: Path) -> None:
+    db = _seed_db(tmp_path)
+    result = runner.invoke(app, ["runs", "delete", _run_id(db), "--db", db], input="n\n")
+    assert result.exit_code == 1
+    with Repository(db) as repo:
+        assert repo.count_runs() == 1
