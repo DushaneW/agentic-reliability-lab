@@ -1,0 +1,19 @@
+id: transforms-lowercase-01
+description: headline.txt holds a headline. Write it in lower case to quiet.txt.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: file_equals
+  config:
+    path: quiet.txt
+    expected: kilo oscar bravo mike kilo
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    headline.txt: Kilo Oscar Bravo Mike Kilo
+  reference_plan:
+    op: lowercase
+    input: headline.txt
+    output: quiet.txt
