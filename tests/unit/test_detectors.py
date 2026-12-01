@@ -141,3 +141,8 @@ def test_detect_oscillation_needs_two_cycles() -> None:
         _call_event(2, "filesystem", a),
     ]
     assert detect_oscillation(events) is None
+
+
+def test_detect_oscillation_ignores_plain_repeats() -> None:
+    events = [_call_event(i, "calculator", {"expression": "1"}) for i in range(5)]
+    assert detect_oscillation(events) is None
