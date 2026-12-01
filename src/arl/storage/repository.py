@@ -307,6 +307,11 @@ class Repository:
         self.conn.commit()
         return True
 
+    def list_failure_diagnoses(self) -> list[FailureDiagnosis]:
+        rows = self.conn.execute("SELECT run_id FROM failure_diagnoses").fetchall()
+        diagnoses = [self.get_failure_diagnosis(r["run_id"]) for r in rows]
+        return [d for d in diagnoses if d is not None]
+
 
 def _row_to_run(row: sqlite3.Row) -> Run:
     return Run(
