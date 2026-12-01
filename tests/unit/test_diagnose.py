@@ -72,3 +72,13 @@ def test_step_budget_is_planning_failure(sum_task: Task) -> None:
     ]
     diagnosis = diagnose(sum_task, Trajectory(run_id="r", events=events), _evaluation(False))
     assert diagnosis.category == FailureCategory.PLANNING_FAILURE
+
+
+def test_unknown_tool_is_selection_failure(sum_task: Task) -> None:
+    events = [
+        _event(0, EventType.TOOL_CALL, {"tool_name": "teleport", "arguments": {}}),
+        _event(1, EventType.TOOL_ERROR, {"tool_name": "teleport", "error_type": "unknown_tool"}),
+        _event(2, EventType.RUN_FINISHED, {"reason": "agent_finished"}),
+    ]
+    diagnosis = diagnose(sum_task, Trajectory(run_id="r", events=events), _evaluation(False))
+    assert diagnosis.category == FailureCategory.TOOL_SELECTION_FAILURE
