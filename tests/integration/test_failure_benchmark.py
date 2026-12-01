@@ -50,6 +50,7 @@ def test_all_failure_tasks_are_present() -> None:
         "failure-timeout-001",
         "failure-tool-misuse-001",
         "failure-partial-recovery-001",
+        "failure-step-budget-001",
         "failure-protected-path-001",
         "failure-unknown-tool-001",
         "failure-oscillation-001",

@@ -1,0 +1,22 @@
+id: failure-step-budget-001
+description: >
+  Sum the numbers in input.txt and write the result to output.txt.
+  A clean agent needs four tool calls (list, read, calculate, write) but
+  the task allows three steps, so the run ends with max_steps_exceeded
+  before anything is written. detect_step_budget_exhausted fires; the
+  premature-termination detector does not, because the agent never chose
+  to stop.
+category: multi_step
+difficulty: hard
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: output.txt
+    expected: 6.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 3
+metadata:
+  initial_files:
+    input.txt: "1 2 3"
