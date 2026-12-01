@@ -38,3 +38,9 @@ def test_high_probability_stops_tool_call() -> None:
     assert outcome.intervened
     assert outcome.decision.kind == ActionKind.FINISH
     assert "0.80" in outcome.decision.rationale
+
+
+def test_low_probability_passes_through() -> None:
+    config = InterventionConfig(enabled=True, probability_threshold=0.6)
+    outcome = maybe_intervene(TOOL, _history(3), _FixedModel(0.2), config)
+    assert not outcome.intervened and outcome.predicted_probability == 0.2
