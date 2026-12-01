@@ -85,3 +85,8 @@ class TextTool(Tool):
     def _op_head(self, arguments: dict[str, Any]) -> str:
         n = self._n(arguments)
         return "\n".join(self._read(arguments.get("path")).splitlines()[:n])
+
+    def _op_tail(self, arguments: dict[str, Any]) -> str:
+        n = self._n(arguments)
+        lines = self._read(arguments.get("path")).splitlines()
+        return "\n".join(lines[len(lines) - n :]) if n else ""
