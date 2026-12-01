@@ -8,7 +8,7 @@ test:
 	uv run pytest -q
 
 lint:
-	uv run ruff check src tests scripts
+	uv run ruff check src tests scripts examples
 
 format:
 	uv run ruff format src tests scripts
