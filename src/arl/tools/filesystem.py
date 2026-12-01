@@ -7,7 +7,7 @@ from typing import Any
 from arl.runtime.environment import VirtualFileNotFoundError, VirtualFilesystem
 from arl.tools.base import Tool, ToolError
 
-_VALID_OPS = {"read", "write", "append", "delete", "list"}
+_VALID_OPS = {"read", "write", "append", "delete", "list", "exists"}
 
 
 class FilesystemTool(Tool):
@@ -15,7 +15,7 @@ class FilesystemTool(Tool):
     description = (
         "Read, write, append, delete, or list files in the task's sandboxed "
         "virtual filesystem. Operations: read(path), write(path, content), "
-        "append(path, content), delete(path), list()."
+        "append(path, content), delete(path), list(), exists(path)."
     )
     input_schema = {
         "type": "object",
@@ -41,6 +41,9 @@ class FilesystemTool(Tool):
         path = arguments.get("path")
         if not path:
             raise ToolError("'path' is required for op '" + str(op) + "'", "invalid_arguments")
+
+        if op == "exists":
+            return "true" if self.fs.exists(path) else "false"
 
         try:
             if op == "read":
