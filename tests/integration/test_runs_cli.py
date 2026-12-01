@@ -43,3 +43,9 @@ def test_runs_inspect_by_prefix(tmp_path: Path) -> None:
     result = runner.invoke(app, ["runs", "inspect", _run_id(db)[:8], "--db", db])
     assert result.exit_code == 0, result.output
     assert "tool_call" in result.output
+
+
+def test_runs_inspect_unknown(tmp_path: Path) -> None:
+    db = _seed_db(tmp_path)
+    result = runner.invoke(app, ["runs", "inspect", "nope", "--db", db])
+    assert result.exit_code == 1
