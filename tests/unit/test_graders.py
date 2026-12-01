@@ -38,3 +38,10 @@ def test_numeric_grader_accepts_value_within_tolerance() -> None:
         kind="numeric_file_equals", config={"path": "o.txt", "expected": 1.0, "tolerance": 0.01}
     )
     assert grade(spec, _result({"o.txt": "1.005"}))[0]
+
+
+def test_numeric_grader_rejects_value_outside_tolerance() -> None:
+    spec = GraderSpec(
+        kind="numeric_file_equals", config={"path": "o.txt", "expected": 1.0, "tolerance": 0.01}
+    )
+    assert not grade(spec, _result({"o.txt": "1.02"}))[0]
