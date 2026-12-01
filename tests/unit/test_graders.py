@@ -173,3 +173,17 @@ def test_all_of_requires_every_grader() -> None:
 
 def test_all_of_empty_list_fails() -> None:
     assert not grade(GraderSpec(kind="all_of", config={"graders": []}), _result())[0]
+
+
+def test_any_of_accepts_alternatives() -> None:
+    spec = GraderSpec(
+        kind="any_of",
+        config={
+            "graders": [
+                {"kind": "file_equals", "config": {"path": "o.txt", "expected": "6"}},
+                {"kind": "file_equals", "config": {"path": "o.txt", "expected": "6.0"}},
+            ]
+        },
+    )
+    assert grade(spec, _result({"o.txt": "6.0"}))[0]
+    assert not grade(spec, _result({"o.txt": "7"}))[0]
