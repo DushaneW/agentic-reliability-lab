@@ -163,3 +163,10 @@ def test_detect_unknown_tool() -> None:
     finding = detect_unknown_tool([_call_event(0, "teleport", {}), error])
     assert finding is not None
     assert "teleport" in finding.description
+
+
+def test_detect_unknown_tool_ignores_execution_errors() -> None:
+    assert (
+        detect_unknown_tool([_call_event(0, "calculator", {}), _error_event(1, "calculator")])
+        is None
+    )
