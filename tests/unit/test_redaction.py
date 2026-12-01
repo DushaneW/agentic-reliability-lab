@@ -15,3 +15,8 @@ def test_redacts_key_value_assignments() -> None:
 def test_redacts_long_base64_blobs() -> None:
     blob = "A" * 48
     assert redact(f"data {blob}") == f"data {REDACTED}"
+
+
+def test_leaves_ordinary_text_alone() -> None:
+    text = "sum of 1 2 3 is 6"
+    assert redact(text) == text
