@@ -13,3 +13,9 @@ def test_default_plan_is_sum_over_input_txt() -> None:
 def test_unknown_op_is_rejected() -> None:
     with pytest.raises(ValueError, match="unsupported"):
         ReferencePlan(op="divine")
+
+
+def test_plan_from_metadata() -> None:
+    plan = ReferencePlan.from_metadata({"reference_plan": {"op": "max", "input": "d.txt"}})
+    assert plan.op == "max" and plan.input_path == "d.txt" and plan.output_path == "output.txt"
+    assert not plan.uses_calculator
