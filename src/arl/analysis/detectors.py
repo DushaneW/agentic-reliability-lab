@@ -180,3 +180,33 @@ def detect_timeout(events: list[TrajectoryEvent]) -> DetectorFinding | None:
     return DetectorFinding(
         description="run exceeded its timeout budget", event_ids=[timeouts[0].id], weight=1.0
     )
+
+
+def detect_oscillation(
+    events: list[TrajectoryEvent], min_cycles: int = 2
+) -> DetectorFinding | None:
+    """Alternating between two different calls: A, B, A, B, ...
+
+    `detect_looping` only sees back-to-back repeats, so an agent that flips
+    between two actions (read, write, read, write) slips past it.
+    """
+    calls = _tool_calls(events)
+    sigs = [_signature(c) for c in calls]
+    best: list[str] = []
+    run: list[str] = []
+    for i in range(2, len(sigs)):
+        if sigs[i] == sigs[i - 2] and sigs[i] != sigs[i - 1]:
+            if not run:
+                run = [calls[i - 2].id, calls[i - 1].id]
+            run.append(calls[i].id)
+            if len(run) > len(best):
+                best = list(run)
+        else:
+            run = []
+    if len(best) < 2 * min_cycles:
+        return None
+    return DetectorFinding(
+        description=f"{len(best)} consecutive calls alternate between two actions",
+        event_ids=best,
+        weight=min(len(best) / max(len(calls), 1), 0.9),
+    )
