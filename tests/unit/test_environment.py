@@ -38,3 +38,10 @@ def test_delete_missing_file_raises() -> None:
 def test_list_files_is_sorted() -> None:
     fs = VirtualFilesystem({"b": "", "a": "", "c": ""})
     assert fs.list_files() == ["a", "b", "c"]
+
+
+def test_snapshot_is_detached_copy() -> None:
+    fs = VirtualFilesystem({"a.txt": "1"})
+    snap = fs.snapshot()
+    fs.write("a.txt", "2")
+    assert snap["a.txt"] == "1"
