@@ -85,3 +85,9 @@ def lowercase(text: str) -> str:
 def char_count(text: str) -> str:
     """Characters excluding surrounding whitespace."""
     return str(len(text.strip()))
+
+
+def range_of_numbers(text: str) -> str:
+    """max - min, the spread of the numbers in the input."""
+    values = numbers_in(text)
+    return format_number(max(values) - min(values)) if values else ""
