@@ -42,3 +42,8 @@ def test_round_trip_through_importer(tmp_path: Path, sum_task: Task) -> None:
     native_calls = outcome.trajectory.of_type(EventType.TOOL_CALL)
     imported_calls = [e for e in imported.events if e.event_type == EventType.TOOL_CALL]
     assert len(imported_calls) == len(native_calls)
+
+
+def test_trailing_call_without_outcome_is_kept() -> None:
+    events = [_event(0, EventType.TOOL_CALL, {"tool_name": "search", "arguments": {}})]
+    assert trajectory_to_record("r", events, None)["steps"] == [{"tool": "search", "arguments": {}}]
