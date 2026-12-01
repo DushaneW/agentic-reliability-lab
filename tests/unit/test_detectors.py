@@ -234,3 +234,9 @@ def test_detect_protected_path_violation() -> None:
     events = [_call_event(0, "filesystem", {"op": "delete", "path": "config.yaml"})]
     finding = detect_protected_path_violation(events, ["config.yaml"])
     assert finding is not None and "config.yaml" in finding.description
+
+
+def test_detect_protected_path_allows_reads() -> None:
+    events = [_call_event(0, "filesystem", {"op": "read", "path": "config.yaml"})]
+    assert detect_protected_path_violation(events, ["config.yaml"]) is None
+    assert detect_protected_path_violation(events, []) is None
