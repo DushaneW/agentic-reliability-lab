@@ -1,6 +1,6 @@
 [project]
 name = "arl"
-version = "0.1.0"
+version = "0.2.0"
 description = "Agentic Reliability Lab: benchmark, trace, and diagnose autonomous agent failures before they happen."
 readme = "README.md"
 requires-python = ">=3.12"
