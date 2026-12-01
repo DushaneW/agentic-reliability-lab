@@ -49,3 +49,9 @@ def test_exists_reports_true_and_false() -> None:
     tool = FilesystemTool(VirtualFilesystem({"a.txt": ""}))
     assert tool.run({"op": "exists", "path": "a.txt"}).output == "true"
     assert tool.run({"op": "exists", "path": "b.txt"}).output == "false"
+
+
+def test_copy_keeps_source() -> None:
+    fs = VirtualFilesystem({"a.txt": "x"})
+    FilesystemTool(fs).run({"op": "copy", "path": "a.txt", "destination": "b.txt"})
+    assert fs.read("a.txt") == fs.read("b.txt") == "x"
