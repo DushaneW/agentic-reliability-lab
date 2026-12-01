@@ -3,7 +3,7 @@ from __future__ import annotations
 from arl.agents.base import ActionKind, AgentDecision
 from arl.domain.events import EventType, TrajectoryEvent
 from arl.domain.experiment import InterventionConfig
-from arl.experiments.intervention import maybe_intervene
+from arl.experiments.intervention import make_monitor, maybe_intervene
 from arl.reliability.model import ReliabilityModel
 
 
@@ -56,3 +56,10 @@ def test_finish_is_never_overridden() -> None:
     config = InterventionConfig(enabled=True, probability_threshold=0.1)
     finish = AgentDecision(kind=ActionKind.FINISH)
     assert not maybe_intervene(finish, _history(3), _FixedModel(0.99), config).intervened
+
+
+def test_make_monitor_reports_probability() -> None:
+    config = InterventionConfig(enabled=True, probability_threshold=0.5)
+    verdict = make_monitor(_FixedModel(0.7), config)(TOOL, _history(3))
+    assert verdict.intervened and verdict.probability == 0.7
+    assert verdict.reason.startswith("intervention:")
