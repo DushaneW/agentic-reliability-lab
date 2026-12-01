@@ -28,3 +28,12 @@ def test_real_benchmark_suites_all_load() -> None:
         if suite.is_dir() and list(suite.glob("*.yaml")):
             tasks = load_benchmark(suite)
             assert len(tasks) > 0
+
+
+def test_load_benchmark_rejects_unknown_grader(tmp_path: Path) -> None:
+    (tmp_path / "t.yaml").write_text(
+        "id: t\ndescription: d\ncategory: coding\ndifficulty: easy\ngrader:\n  kind: vibes\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="unknown grader kind"):
+        load_benchmark(tmp_path)
