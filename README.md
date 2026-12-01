@@ -42,15 +42,17 @@ is included. See [`docs/research/limitations.md`](docs/research/limitations.md).
 
 ---
 
-## Key Capabilities
+## What is in the box
 
-| Module | Description |
+| Area | What you get |
 | :--- | :--- |
-| **Sandboxed Execution Engine** | Runs agents against isolated benchmark suites in a virtual filesystem with process allow-lists, clean environments, and timeouts. |
-| **Controlled Fault Injection** | Uses a `FaultProfile` harness to test recovery and generate labeled reliability datasets. |
-| **State Graders** | Evaluates final workspace states, file outputs, and side effects ([`docs/evaluation.md`](docs/evaluation.md)). |
-| **Predictive Reliability ML** | Trains **Logistic Regression** and **Gradient Boosting** models over 9 trajectory features to trigger early-stop interventions on failing runs. |
-| **Local Web Dashboard & CLI** | Includes the `arl` CLI and a FastAPI/Uvicorn telemetry dashboard backed by SQLite storage. |
+| Runtime | Agent loop with step and time budgets, five sandboxed tools (`filesystem`, `calculator`, `search`, `shell`, `text`), an optional monitor that can stop or override decisions. |
+| Agents | Scripted reference agent with fault injection (`FaultProfile`) and eighteen task ops (`reference_plan`); LLM adapter for Anthropic and OpenAI-compatible APIs. |
+| Benchmarks | Seven suites, including `transforms` (51 tasks, 18 ops) and `failures` (one deterministic scenario per detector). |
+| Grading | Thirteen deterministic graders, including regex, line-set, JSON, numeric range and composite `all_of` / `any_of`; specs validated at load time. |
+| Diagnosis | Fourteen detectors covering looping, oscillation, error streaks, unknown tools, step-budget exhaustion, writes before reads and protected-path violations. |
+| Prediction | Logistic regression over nine features, grouped cross-validation with bootstrap CIs, Brier score, calibration error and run-level early-warning statistics. |
+| Tooling | `arl` CLI, SQLite storage, JSONL import/export, local FastAPI dashboard. |
 
 ---
 
