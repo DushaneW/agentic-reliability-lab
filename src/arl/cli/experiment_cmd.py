@@ -94,6 +94,12 @@ def compare(
         f"{result_b.mean_tool_calls:.1f}",
         f"{(result_b.mean_tool_calls - result_a.mean_tool_calls):+.1f}",
     )
+    table.add_row(
+        "Interventions",
+        str(result_a.intervention_count),
+        str(result_b.intervention_count),
+        f"{result_b.intervention_count - result_a.intervention_count:+d}",
+    )
     console.print(table)
 
 
