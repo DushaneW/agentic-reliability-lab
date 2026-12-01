@@ -37,3 +37,14 @@ def test_load_benchmark_rejects_unknown_grader(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="unknown grader kind"):
         load_benchmark(tmp_path)
+
+
+def test_load_benchmark_rejects_duplicate_ids(tmp_path: Path) -> None:
+    body = (
+        "id: same\ndescription: d\ncategory: coding\ndifficulty: easy\n"
+        "grader:\n  kind: file_exists\n  config:\n    path: a\n"
+    )
+    (tmp_path / "a.yaml").write_text(body, encoding="utf-8")
+    (tmp_path / "b.yaml").write_text(body, encoding="utf-8")
+    with pytest.raises(ValueError, match="Duplicate task ids"):
+        load_benchmark(tmp_path)
