@@ -230,3 +230,25 @@ def detect_unknown_tool(events: list[TrajectoryEvent]) -> DetectorFinding | None
         event_ids=[e.id for e in hits],
         weight=0.7,
     )
+
+
+def detect_error_streak(
+    events: list[TrajectoryEvent], min_streak: int = 3
+) -> DetectorFinding | None:
+    """`min_streak` or more failed tool calls in a row, whatever the tools."""
+    longest: list[str] = []
+    current: list[str] = []
+    for event in _tool_outcomes(events):
+        if event.event_type == EventType.TOOL_ERROR:
+            current.append(event.id)
+            if len(current) > len(longest):
+                longest = list(current)
+        else:
+            current = []
+    if len(longest) < min_streak:
+        return None
+    return DetectorFinding(
+        description=f"{len(longest)} tool calls failed in a row without a success in between",
+        event_ids=longest,
+        weight=min(0.5 + 0.1 * len(longest), 0.85),
+    )
