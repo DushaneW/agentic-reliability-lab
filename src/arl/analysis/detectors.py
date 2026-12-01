@@ -252,3 +252,18 @@ def detect_error_streak(
         event_ids=longest,
         weight=min(0.5 + 0.1 * len(longest), 0.85),
     )
+
+
+def detect_step_budget_exhausted(events: list[TrajectoryEvent]) -> DetectorFinding | None:
+    """The run hit max_steps without the agent ever deciding it was done."""
+    for e in events:
+        if (
+            e.event_type == EventType.RUN_FINISHED
+            and e.payload.get("reason") == "max_steps_exceeded"
+        ):
+            return DetectorFinding(
+                description="agent used its whole step budget without finishing",
+                event_ids=[e.id],
+                weight=0.6,
+            )
+    return None
