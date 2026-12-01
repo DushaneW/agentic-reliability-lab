@@ -126,3 +126,18 @@ def threshold_sweep(
     """confusion_at() for each threshold (default 0.1, 0.2, ..., 0.9)."""
     grid = thresholds if thresholds is not None else [round(0.1 * i, 1) for i in range(1, 10)]
     return [confusion_at(y_true, y_prob, t) for t in grid]
+
+
+def threshold_for_recall(
+    y_true: Sequence[int], y_prob: Sequence[float], target_recall: float
+) -> float | None:
+    """Highest threshold that still reaches `target_recall`, or None.
+
+    Picking the highest such threshold keeps false alarms as low as possible
+    for the recall you need.
+    """
+    _check(y_true, y_prob)
+    for threshold in sorted(set(y_prob), reverse=True):
+        if confusion_at(y_true, y_prob, threshold).recall >= target_recall:
+            return threshold
+    return None
