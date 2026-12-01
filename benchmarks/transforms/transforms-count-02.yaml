@@ -1,0 +1,21 @@
+id: transforms-count-02
+description: data/readings.txt contains numbers. Write how many numbers are in them
+  to result.txt.
+category: tool_use
+difficulty: medium
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: result.txt
+    expected: 7.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    data/readings.txt: 165 79 -72 86 5 142 -43
+  reference_plan:
+    op: count
+    input: data/readings.txt
+    output: result.txt
