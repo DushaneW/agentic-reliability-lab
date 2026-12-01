@@ -80,3 +80,8 @@ def uppercase(text: str) -> str:
 
 def lowercase(text: str) -> str:
     return text.lower()
+
+
+def char_count(text: str) -> str:
+    """Characters excluding surrounding whitespace."""
+    return str(len(text.strip()))
