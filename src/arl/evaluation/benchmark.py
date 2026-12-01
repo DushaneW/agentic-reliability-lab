@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 from arl.domain.task import Task
+from arl.evaluation.graders import validate_spec
 
 
 def load_benchmark(path: str | Path) -> list[Task]:
@@ -18,7 +19,11 @@ def load_benchmark(path: str | Path) -> list[Task]:
     for task_file in sorted(directory.glob("*.yaml")):
         with task_file.open(encoding="utf-8") as f:
             raw = yaml.safe_load(f)
-        tasks.append(Task.model_validate(raw))
+        task = Task.model_validate(raw)
+        problems = validate_spec(task.grader)
+        if problems:
+            raise ValueError(f"{task_file}: invalid grader: {'; '.join(problems)}")
+        tasks.append(task)
 
     if not tasks:
         raise ValueError(f"No task YAML files found in {directory}")
