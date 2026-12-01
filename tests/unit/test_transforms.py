@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from arl.agents.transforms import (
+    char_count,
     count_numbers,
     format_number,
+    line_count,
     max_number,
     min_number,
     numbers_in,
@@ -11,6 +13,7 @@ from arl.agents.transforms import (
     sort_numbers_asc,
     sort_numbers_desc,
     unique_lines,
+    word_count,
 )
 
 
@@ -48,3 +51,10 @@ def test_unique_lines_keeps_first_occurrence_order() -> None:
 def test_sort_and_reverse_lines() -> None:
     assert sort_lines("c\na\nb") == "a\nb\nc"
     assert reverse_lines("c\na\nb") == "b\na\nc"
+
+
+def test_line_word_and_char_counts() -> None:
+    text = "one two\n\nthree\n"
+    assert line_count(text) == "2"
+    assert word_count(text) == "3"
+    assert char_count("  abc  ") == "3"
