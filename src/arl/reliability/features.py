@@ -108,3 +108,33 @@ def _longest_identical_run(signatures: list[tuple[object, str]]) -> int:
         longest = max(longest, current)
         previous = sig
     return longest
+
+
+def extract_extended_features(events: list[TrajectoryEvent]) -> FeatureVector:
+    """FEATURE_NAMES plus the extra signals in EXTENDED_FEATURE_NAMES."""
+    base = extract_features(events).values
+    calls = [e for e in events if e.event_type == EventType.TOOL_CALL]
+    signatures = [(c.payload.get("tool_name"), str(c.payload.get("arguments"))) for c in calls]
+
+    def op(call: TrajectoryEvent) -> object:
+        return (call.payload.get("arguments") or {}).get("op")
+
+    writes = [c for c in calls if op(c) in ("write", "append")]
+    first_write = writes[0].step_index if writes else None
+    read_first = any(
+        op(c) == "read" and (first_write is None or c.step_index < first_write) for c in calls
+    )
+    values = {
+        **base,
+        "longest_error_streak": float(_longest_error_streak(events)),
+        "write_attempts": float(len(writes)),
+        "read_before_first_write": 1.0 if read_first else 0.0,
+        "longest_identical_run": float(_longest_identical_run(signatures)),
+    }
+    return ExtendedFeatureVector(values=values)
+
+
+@dataclass(frozen=True)
+class ExtendedFeatureVector(FeatureVector):
+    def as_list(self) -> list[float]:
+        return [self.values[name] for name in EXTENDED_FEATURE_NAMES]
