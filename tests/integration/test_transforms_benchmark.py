@@ -4,7 +4,7 @@ import pytest
 
 from arl.agents.reference import agent_from_task_metadata
 from arl.domain.run import Run
-from arl.domain.task import Task
+from arl.domain.task import Task, TaskResult
 from arl.evaluation.benchmark import load_benchmark
 from arl.evaluation.engine import evaluate
 from arl.runtime.runner import run_task
@@ -23,3 +23,19 @@ def test_clean_reference_agent_solves_every_task(task: Task) -> None:
     outcome = run_task(task, agent, Run(task_id=task.id, agent_name=agent.name))
     evaluation = evaluate(task, outcome.task_result)
     assert evaluation.success, evaluation.details
+
+
+@pytest.mark.parametrize("task", load_benchmark(SUITE), ids=lambda t: t.id)
+def test_graders_reject_untouched_workspace(task: Task) -> None:
+    """Guards against vacuous graders that pass without any work."""
+    files = dict(task.metadata.get("initial_files", {}))
+    untouched = TaskResult(
+        task_id=task.id,
+        run_id="r",
+        success=False,
+        steps_taken=0,
+        wall_time_seconds=0.0,
+        terminated_reason="agent_finished",
+        output={"files": files},
+    )
+    assert not evaluate(task, untouched).success
