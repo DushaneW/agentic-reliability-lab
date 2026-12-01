@@ -6,7 +6,8 @@ from collections import Counter
 
 from arl.agents.reference import FaultProfile, ReferenceAgent
 from arl.analysis.engine import diagnose
-from arl.domain.experiment import ExperimentConfig, ExperimentResult
+from arl.domain.events import EventType
+from arl.domain.experiment import Experiment, ExperimentConfig, ExperimentResult
 from arl.domain.run import Run
 from arl.domain.task import Task
 from arl.evaluation.engine import evaluate
@@ -49,7 +50,7 @@ def run_experiment(
         steps_list.append(outcome.task_result.steps_taken)
         wall_times.append(outcome.task_result.wall_time_seconds)
         tool_call_counts.append(
-            len([e for e in outcome.trajectory.events if e.event_type.value == "tool_call"])
+            sum(1 for e in outcome.trajectory.events if e.event_type == EventType.TOOL_CALL)
         )
         category_counts[diagnosis.category.value] += 1
 
@@ -74,8 +75,6 @@ def run_experiment(
         failure_category_counts=dict(category_counts),
     )
     if repo is not None:
-        from arl.domain.experiment import Experiment
-
         repo.save_experiment(Experiment(id=experiment_id, config=config))
         repo.save_experiment_result(result)
     return result
