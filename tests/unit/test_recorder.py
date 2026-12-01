@@ -21,3 +21,9 @@ def test_recorder_redacts_string_payload_values() -> None:
     event = recorder.record(EventType.TOOL_RESULT, {"result_summary": "token=abc", "n": 3})
     assert event.payload["result_summary"] == "[REDACTED]"
     assert event.payload["n"] == 3
+
+
+def test_recorder_appends_to_trajectory() -> None:
+    recorder = TrajectoryRecorder("r")
+    recorder.record(EventType.RUN_STARTED, {})
+    assert len(recorder.trajectory) == 1
