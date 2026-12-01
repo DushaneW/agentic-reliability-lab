@@ -18,6 +18,16 @@ class Grader(Protocol):
         ...
 
 
+def _file(task_result: TaskResult, path: str) -> str | None:
+    files = task_result.output.get("files", {})
+    value = files.get(path)
+    return None if value is None else str(value)
+
+
+def _missing(path: str) -> tuple[bool, float, str]:
+    return False, 0.0, f"file '{path}' was never created"
+
+
 class FileEqualsGrader:
     """Passes iff a named file's content matches an expected string exactly."""
 
