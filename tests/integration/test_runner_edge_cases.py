@@ -1,0 +1,19 @@
+from __future__ import annotations
+
+from arl.agents.base import ActionKind, AgentDecision
+from arl.agents.reference import ReferenceAgent
+from arl.domain.events import EventType
+from arl.domain.run import Run
+from arl.domain.task import Task
+from arl.runtime.runner import run_task
+
+
+def _scripted(decision: AgentDecision) -> ReferenceAgent:
+    return ReferenceAgent(scripted_steps={0: decision})
+
+
+def test_missing_tool_name_is_recorded_as_tool_error(sum_task: Task) -> None:
+    agent = _scripted(AgentDecision(kind=ActionKind.TOOL_CALL))
+    outcome = run_task(sum_task, agent, Run(task_id=sum_task.id, agent_name="reference"))
+    errors = outcome.trajectory.of_type(EventType.TOOL_ERROR)
+    assert errors[0].payload["error_type"] == "missing_tool_name"
