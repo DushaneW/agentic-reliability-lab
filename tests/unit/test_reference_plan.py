@@ -39,3 +39,7 @@ def test_agent_runs_sum_plan(sum_task: Task) -> None:
 
 def test_agent_runs_product_plan(sum_task: Task) -> None:
     assert float(_final_output(sum_task, "product", "2 -3 4")) == -24.0
+
+
+def test_agent_runs_mean_plan(sum_task: Task) -> None:
+    assert float(_final_output(sum_task, "mean", "2 4 9")) == 5.0
