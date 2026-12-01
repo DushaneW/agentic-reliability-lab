@@ -1,0 +1,28 @@
+id: failure-oscillation-001
+description: >
+  Sum the numbers in input.txt and write the result to output.txt.
+  scripted_steps make the agent alternate between reading input.txt and
+  listing files three times, then its plan (already past step 4) finishes
+  without writing. No two consecutive calls are identical, so
+  detect_looping does not fire; detect_oscillation does.
+category: tool_use
+difficulty: hard
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: output.txt
+    expected: 6.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 10
+metadata:
+  initial_files:
+    input.txt: "1 2 3"
+  scripted_steps:
+    0: {tool_name: filesystem, arguments: {op: read, path: input.txt}}
+    1: {tool_name: filesystem, arguments: {op: list}}
+    2: {tool_name: filesystem, arguments: {op: read, path: input.txt}}
+    3: {tool_name: filesystem, arguments: {op: list}}
+    4: {tool_name: filesystem, arguments: {op: read, path: input.txt}}
+    5: {tool_name: filesystem, arguments: {op: list}}
