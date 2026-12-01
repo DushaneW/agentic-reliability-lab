@@ -127,3 +127,11 @@ the *application*, not individual tool calls.
   runs, or anything resembling production load. This is a local-first
   single-user tool and has only been exercised at the scale of hundreds of
   runs on one machine during development.
+
+
+## Intervention (update)
+
+Interventions now run live: `run_task` accepts a monitor, and experiments
+with `intervention.enabled` stop runs mid-way. The only action is still
+"stop"; there is no re-planning, so an intervention can save steps but can
+never turn a failing run into a passing one.
