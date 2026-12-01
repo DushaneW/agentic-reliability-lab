@@ -67,3 +67,12 @@ uv run arl reliability calibration --threshold 0.6
 `calibration` generates fresh runs with seeds offset by `--base-seed`
 (default 10000) so they do not overlap the training runs, scores them with
 the saved model, and prints the reliability table and early-warning summary.
+
+
+## Extended features (opt-in)
+
+`extract_extended_features` returns the nine default features plus
+`longest_error_streak`, `write_attempts`, `read_before_first_write` and
+`longest_identical_run`. The default model and its saved format still use
+the nine `FEATURE_NAMES`, so existing models keep loading; the extended
+set is for experiments and has not been evaluated in the published tables.
