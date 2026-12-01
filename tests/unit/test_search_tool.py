@@ -18,3 +18,9 @@ def test_search_matches_body_text() -> None:
 def test_search_without_hits_says_no_results() -> None:
     tool = SearchTool({"Doc": "nothing relevant"})
     assert tool.run({"query": "zebra"}).output == "no results"
+
+
+def test_search_requires_a_query() -> None:
+    result = SearchTool({}).run({})
+    assert not result.success
+    assert (result.error or "").startswith("invalid_arguments")
