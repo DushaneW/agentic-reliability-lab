@@ -76,6 +76,7 @@ class ReferenceAgent(Agent):
         self.fault_profile = fault_profile or FaultProfile()
         self._rng = random.Random(seed)
         self._last_action_signature: tuple[str, ...] | None = None
+        self._last_decision: AgentDecision | None = None
         self.scripted_steps = scripted_steps or {}
         self._call_index = 0
 
@@ -127,8 +128,6 @@ class ReferenceAgent(Agent):
         self._last_decision = decision
         self._last_action_signature = signature
         return decision
-
-    _last_decision: AgentDecision | None = None
 
     def _last_result_failed(self, history: list[TrajectoryEvent]) -> bool:
         for event in reversed(history):
