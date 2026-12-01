@@ -31,3 +31,10 @@ def test_file_equals_fails_on_missing_file() -> None:
 def test_file_equals_is_case_sensitive() -> None:
     spec = GraderSpec(kind="file_equals", config={"path": "o.txt", "expected": "Hi"})
     assert not grade(spec, _result({"o.txt": "hi"}))[0]
+
+
+def test_numeric_grader_accepts_value_within_tolerance() -> None:
+    spec = GraderSpec(
+        kind="numeric_file_equals", config={"path": "o.txt", "expected": 1.0, "tolerance": 0.01}
+    )
+    assert grade(spec, _result({"o.txt": "1.005"}))[0]
