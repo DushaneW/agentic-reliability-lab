@@ -29,6 +29,12 @@ class Repository:
     def close(self) -> None:
         self.conn.close()
 
+    def __enter__(self) -> Repository:
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self.close()
+
     # -- runs -----------------------------------------------------------
     def save_run(self, run: Run) -> None:
         self.conn.execute(
