@@ -56,3 +56,15 @@ def test_runs_analyze(tmp_path: Path) -> None:
     result = runner.invoke(app, ["runs", "analyze", _run_id(db), "--db", db])
     assert result.exit_code == 0
     assert "Diagnosis: none" in result.output
+
+
+def test_report_generate_writes_markdown(tmp_path: Path) -> None:
+    db = _seed_db(tmp_path)
+    out = tmp_path / "report.md"
+    result = runner.invoke(
+        app, ["report", "generate", _run_id(db), "--db", db, "--output", str(out)]
+    )
+    assert result.exit_code == 0, result.output
+    text = out.read_text(encoding="utf-8")
+    assert text.startswith("# Run report:")
+    assert "## Trajectory" in text
