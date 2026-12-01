@@ -6,6 +6,8 @@ from arl.agents.transforms import (
     max_number,
     min_number,
     numbers_in,
+    reverse_lines,
+    sort_lines,
     sort_numbers_asc,
     sort_numbers_desc,
     unique_lines,
@@ -41,3 +43,8 @@ def test_sort_numbers_both_directions() -> None:
 
 def test_unique_lines_keeps_first_occurrence_order() -> None:
     assert unique_lines("b\na\nb\n\na") == "b\na"
+
+
+def test_sort_and_reverse_lines() -> None:
+    assert sort_lines("c\na\nb") == "a\nb\nc"
+    assert reverse_lines("c\na\nb") == "b\na\nc"
