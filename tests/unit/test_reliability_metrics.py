@@ -90,3 +90,8 @@ def test_early_warning_detection_and_false_alarms() -> None:
 def test_early_warning_ignores_input_order() -> None:
     a = early_warning(["r", "r"], [0.6, 0.2], [1, 1], [0.9, 0.9], 0.5)
     assert a.mean_detection_fraction == 0.2
+
+
+def test_early_warning_no_detection() -> None:
+    stats = early_warning(["r"], [1.0], [1], [0.1], 0.5)
+    assert stats.detection_rate == 0.0 and stats.mean_detection_fraction is None
