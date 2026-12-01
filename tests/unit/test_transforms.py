@@ -1,6 +1,14 @@
 from __future__ import annotations
 
-from arl.agents.transforms import count_numbers, format_number, max_number, min_number, numbers_in
+from arl.agents.transforms import (
+    count_numbers,
+    format_number,
+    max_number,
+    min_number,
+    numbers_in,
+    sort_numbers_asc,
+    sort_numbers_desc,
+)
 
 
 def test_numbers_in_skips_words_and_commas() -> None:
@@ -23,3 +31,8 @@ def test_max_of_empty_input_is_empty() -> None:
 
 def test_count_numbers() -> None:
     assert count_numbers("1 2 x 3") == "3"
+
+
+def test_sort_numbers_both_directions() -> None:
+    assert sort_numbers_asc("17 4 93") == "4,17,93"
+    assert sort_numbers_desc("17 4 93") == "93,17,4"
