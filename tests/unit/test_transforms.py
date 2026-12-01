@@ -5,6 +5,7 @@ from arl.agents.transforms import (
     count_numbers,
     format_number,
     line_count,
+    lowercase,
     max_number,
     min_number,
     numbers_in,
@@ -13,6 +14,7 @@ from arl.agents.transforms import (
     sort_numbers_asc,
     sort_numbers_desc,
     unique_lines,
+    uppercase,
     word_count,
 )
 
@@ -58,3 +60,8 @@ def test_line_word_and_char_counts() -> None:
     assert line_count(text) == "2"
     assert word_count(text) == "3"
     assert char_count("  abc  ") == "3"
+
+
+def test_case_transforms() -> None:
+    assert uppercase("MiXed") == "MIXED"
+    assert lowercase("MiXed") == "mixed"
