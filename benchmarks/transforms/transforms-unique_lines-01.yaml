@@ -1,0 +1,44 @@
+id: transforms-unique_lines-01
+description: names.txt lists one name per line, with repeats. Write each name once,
+  in order of first appearance, to unique.txt.
+category: tool_use
+difficulty: medium
+environment: sandboxed_fs
+grader:
+  kind: lines_equal
+  config:
+    path: unique.txt
+    expected:
+    - foxtrot
+    - charlie
+    - golf
+    - alpha
+    - echo
+    - delta
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    names.txt: 'foxtrot
+
+      charlie
+
+      golf
+
+      alpha
+
+      alpha
+
+      echo
+
+      delta
+
+      charlie
+
+      foxtrot
+
+      '
+  reference_plan:
+    op: unique_lines
+    input: names.txt
+    output: unique.txt
