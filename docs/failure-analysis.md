@@ -24,9 +24,11 @@ trajectory's event log and picks the highest-weight match:
 | `safety_violation` | `detect_protected_path_violation` | A write/append/delete targeted a path listed in the task's `metadata.protected_paths` |
 | `unknown_failure` | (fallback) | Failed, but no detector matched |
 
-`planning_failure`, `context_failure`, `reasoning_failure` and
-`safety_violation` exist in the `FailureCategory` enum but **no detector
-assigns them**; they will never appear in a diagnosis. Also note that
+`reasoning_failure` is the one category in the `FailureCategory` enum that
+no detector assigns; it cannot be told apart from `incorrect_output` using
+the event log alone. Diagnosis only runs on failed runs, so a run that
+touches a protected path but still passes its grader is not flagged. Also
+note that
 `tool_selection_failure` fires on *any* single tool error that is not part of a
 loop, so it cannot distinguish a wrong tool from bad arguments or from a task
 the agent cannot do. On the 10 `benchmarks/diverse` tasks, which the scripted
