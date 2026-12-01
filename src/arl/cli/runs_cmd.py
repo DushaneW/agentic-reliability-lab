@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import typer
@@ -9,6 +10,7 @@ from rich.console import Console
 from rich.table import Table
 
 from arl.cli._common import resolve_run
+from arl.exporters.jsonl import dumps_record, trajectory_to_record
 from arl.storage.repository import Repository
 
 app = typer.Typer(help="List and inspect persisted runs.")
@@ -105,6 +107,26 @@ def analyze_run(
     for evidence in diagnosis.evidence:
         event_refs = ", ".join(e[:8] for e in evidence.event_ids)
         console.print(f"  - {evidence.description} (events: {event_refs})")
+
+
+@app.command("export")
+def export_runs(
+    output: str = typer.Argument(..., help="Destination .jsonl file"),
+    db: str = typer.Option("arl.db", help="SQLite database path"),
+) -> None:
+    """Write every run as JSONL readable by `arl reliability score`."""
+    repo = Repository(db)
+    evaluations = {e.run_id: e for e in repo.list_evaluation_results()}
+    lines = []
+    for run in repo.list_runs():
+        evaluation = evaluations.get(run.id)
+        success = None if evaluation is None else evaluation.success
+        record = trajectory_to_record(run.id, repo.get_trajectory(run.id).events, success)
+        lines.append(dumps_record(record))
+    repo.close()
+    Path(output).parent.mkdir(parents=True, exist_ok=True)
+    Path(output).write_text("".join(line + "\n" for line in lines), encoding="utf-8")
+    console.print(f"[green]Wrote {len(lines)} runs to {output}[/green]")
 
 
 def _summarize_payload(event_type: str, payload: dict[str, Any]) -> str:
