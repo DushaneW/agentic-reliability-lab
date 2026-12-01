@@ -141,3 +141,68 @@ def threshold_for_recall(
         if confusion_at(y_true, y_prob, threshold).recall >= target_recall:
             return threshold
     return None
+
+
+@dataclass(frozen=True)
+class EarlyWarningStats:
+    """Run-level view of early warning at one threshold.
+
+    A failing run counts as *detected* if any of its prefixes reaches the
+    threshold; `mean_detection_fraction` is how far through the run (0..1)
+    the first such prefix was, averaged over detected runs. A passing run
+    with any prefix over the threshold is a *false alarm*.
+    """
+
+    threshold: float
+    failing_runs: int
+    detected_runs: int
+    mean_detection_fraction: float | None
+    passing_runs: int
+    false_alarm_runs: int
+
+    @property
+    def detection_rate(self) -> float:
+        return self.detected_runs / self.failing_runs if self.failing_runs else 0.0
+
+    @property
+    def false_alarm_rate(self) -> float:
+        return self.false_alarm_runs / self.passing_runs if self.passing_runs else 0.0
+
+
+def early_warning(
+    run_ids: Sequence[str],
+    fractions: Sequence[float],
+    y_true: Sequence[int],
+    y_prob: Sequence[float],
+    threshold: float,
+) -> EarlyWarningStats:
+    """Aggregate prefix-level predictions into run-level warnings.
+
+    The four sequences are parallel: one entry per trajectory prefix.
+    `y_true` is the run's final outcome (1 = failed) repeated on each prefix.
+    """
+    _check(y_true, y_prob)
+    if not (len(run_ids) == len(fractions) == len(y_true)):
+        raise ValueError("run_ids, fractions and labels must be parallel")
+    first_alarm: dict[str, float | None] = {}
+    label: dict[str, int] = {}
+    order = sorted(range(len(run_ids)), key=lambda i: (run_ids[i], fractions[i]))
+    for i in order:
+        run = run_ids[i]
+        label[run] = y_true[i]
+        first_alarm.setdefault(run, None)
+        if first_alarm[run] is None and y_prob[i] >= threshold:
+            first_alarm[run] = fractions[i]
+    failing = [r for r, y in label.items() if y == 1]
+    passing = [r for r, y in label.items() if y == 0]
+    detected = [first_alarm[r] for r in failing if first_alarm[r] is not None]
+    return EarlyWarningStats(
+        threshold=threshold,
+        failing_runs=len(failing),
+        detected_runs=len(detected),
+        mean_detection_fraction=(
+            sum(f for f in detected if f is not None) / len(detected) if detected else None
+        ),
+        passing_runs=len(passing),
+        false_alarm_runs=sum(1 for r in passing if first_alarm[r] is not None),
+    )
