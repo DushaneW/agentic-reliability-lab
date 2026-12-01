@@ -92,3 +92,12 @@ def test_benchmark_run_llm_requires_model(tmp_path: Path) -> None:
     result = runner.invoke(app, ["benchmark", "run", FIXTURE, "--agent", "llm"])
     assert result.exit_code == 2
     assert "--model" in result.output
+
+
+def test_runs_list_filters(tmp_path: Path) -> None:
+    db = _seed_db(tmp_path)
+    assert "fixture-001" not in runner.invoke(app, ["runs", "list", "--db", db, "--failed"]).output
+    assert (
+        "fixture-001"
+        in runner.invoke(app, ["runs", "list", "--db", db, "--task", "fixture-001"]).output
+    )
