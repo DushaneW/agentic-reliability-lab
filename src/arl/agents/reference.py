@@ -90,8 +90,10 @@ class ReferenceAgent(Agent):
         fault_profile: FaultProfile | None = None,
         seed: int = 0,
         scripted_steps: dict[int, AgentDecision] | None = None,
+        plan: ReferencePlan | None = None,
     ) -> None:
         self.fault_profile = fault_profile or FaultProfile()
+        self.plan = plan or ReferencePlan()
         self._rng = random.Random(seed)
         self._last_decision: AgentDecision | None = None
         self.scripted_steps = scripted_steps or {}
