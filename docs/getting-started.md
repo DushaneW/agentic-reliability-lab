@@ -66,3 +66,16 @@ Open `http://localhost:8000`.
 make test      # or: uv run pytest -q
 make check     # lint + typecheck + test
 ```
+
+
+## More CLI commands
+
+```bash
+arl version                                   # installed version
+arl benchmark validate benchmarks/transforms  # check suites without running them
+arl benchmark show benchmarks/smoke smoke-001 # one task's details
+arl runs list --failed --task coding-003      # filter stored runs
+arl runs stats                                # pass rate per task, failure categories
+arl runs export runs.jsonl                    # JSONL readable by `arl reliability score`
+arl runs delete <RUN_ID>                      # remove a run and its events
+```
