@@ -1,0 +1,20 @@
+id: transforms-count-01
+description: input.txt contains numbers. Write how many numbers are in them to output.txt.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: output.txt
+    expected: 5.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    input.txt: 120 158 33 145 40
+  reference_plan:
+    op: count
+    input: input.txt
+    output: output.txt
