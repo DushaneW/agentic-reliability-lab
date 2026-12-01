@@ -9,7 +9,7 @@ import pytest
 from arl.evaluation.benchmark import load_benchmark
 from arl.reliability.dataset import generate_dataset
 from arl.reliability.features import FEATURE_NAMES
-from arl.reliability.model import MODEL_FORMAT, ModelFormatError, ReliabilityModel
+from arl.reliability.model import MODEL_FORMAT, ModelFormatError, ReliabilityModel, evaluate_model
 
 
 @pytest.fixture(scope="module")
@@ -83,3 +83,13 @@ def test_malformed_files_raise_model_format_error(tmp_path: Path, content: str) 
     path.write_text(content, encoding="utf-8")
     with pytest.raises(ModelFormatError):
         ReliabilityModel.load(path)
+
+
+def test_evaluate_model_reports_calibration() -> None:
+    tasks = load_benchmark("benchmarks/smoke")
+    examples = generate_dataset(tasks, seeds_per_profile=2)
+    model = ReliabilityModel()
+    model.fit(examples)
+    metrics = evaluate_model(model, examples)
+    assert 0.0 <= metrics.brier <= 1.0
+    assert 0.0 <= metrics.expected_calibration_error <= 1.0
