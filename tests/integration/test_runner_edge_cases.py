@@ -30,3 +30,10 @@ def test_run_still_completes_after_bad_first_step(sum_task: Task) -> None:
     agent = _scripted(AgentDecision(kind=ActionKind.TOOL_CALL, tool_name="teleport"))
     outcome = run_task(sum_task, agent, Run(task_id=sum_task.id, agent_name="reference"))
     assert outcome.task_result.terminated_reason == "agent_finished"
+
+
+def test_max_steps_exceeded(sum_task: Task) -> None:
+    task = sum_task.model_copy(update={"max_steps": 2})
+    outcome = run_task(task, ReferenceAgent(), Run(task_id=task.id, agent_name="reference"))
+    assert outcome.task_result.terminated_reason == "max_steps_exceeded"
+    assert outcome.task_result.steps_taken == 2
