@@ -66,7 +66,7 @@ is included. See [`docs/research/limitations.md`](docs/research/limitations.md).
                                     v
 +-----------------------------------------------------------------------+
 |                            Runtime Engine                             |
-|        [ Agent Policy ]  <--->  [ Sandboxed Tools ]                   |
+|  [ Agent Policy ] -> [ Monitor (optional) ] -> [ Sandboxed Tools ]  |
 |                \                     /                                |
 |                 v                   v                                 |
 |              [ Typed Trajectory Recorder ]                            |
