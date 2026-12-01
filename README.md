@@ -294,6 +294,7 @@ Details and caveats: [`docs/failure-analysis.md`](docs/failure-analysis.md).
 All agent tool invocations operate inside a restricted execution boundary:
 - **Virtual Filesystem Isolation:** File reads and writes are scoped to isolated temporary workspace directories per run.
 - **Subprocess Hardening:** The `shell` tool executes commands under a binary allow-list, a sanitized environment (`env={}`), and process timeouts.
+- **Text queries without a shell:** The `text` tool covers grep/head/tail/replace on sandbox files, with regex patterns capped at 200 characters.
 
 See [`SECURITY.md`](SECURITY.md) for the threat model and security guidelines.
 
