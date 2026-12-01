@@ -1,0 +1,34 @@
+id: transforms-reverse_lines-01
+description: app.log is in chronological order. Write its lines newest-first to reversed.log.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: lines_equal
+  config:
+    path: reversed.log
+    expected:
+    - DEBUG event 4
+    - INFO event 3
+    - ERROR event 2
+    - DEBUG event 1
+    - ERROR event 0
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    app.log: 'ERROR event 0
+
+      DEBUG event 1
+
+      ERROR event 2
+
+      INFO event 3
+
+      DEBUG event 4
+
+      '
+  reference_plan:
+    op: reverse_lines
+    input: app.log
+    output: reversed.log
