@@ -72,3 +72,7 @@ def line_count(text: str) -> str:
 
 def word_count(text: str) -> str:
     return str(len(text.split()))
+
+
+def uppercase(text: str) -> str:
+    return text.upper()
