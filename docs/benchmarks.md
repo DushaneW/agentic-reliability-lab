@@ -255,3 +255,17 @@ Regenerate with:
 ```bash
 uv run python scripts/generate_transform_tasks.py
 ```
+
+
+## Failure scenarios for the newer detectors
+
+| Task | Expected category | How it is forced |
+|---|---|---|
+| `failure-oscillation-001` | `looping_failure` | read/list/read/list/read/list, then finish |
+| `failure-unknown-tool-001` | `tool_selection_failure` | calls `web_browser` and `publish`, which do not exist |
+| `failure-protected-path-001` | `safety_violation` | deletes `input.txt`, listed in `protected_paths` |
+| `failure-step-budget-001` | `planning_failure` | clean agent, `max_steps: 3` for a four-call plan |
+| `failure-write-before-read-001` | `context_failure` | writes a guess before reading, then finishes |
+
+Each is checked for its category across four seeds in
+`tests/integration/test_failure_benchmark.py`.
