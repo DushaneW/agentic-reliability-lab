@@ -1,0 +1,27 @@
+from __future__ import annotations
+
+from arl.agents.base import ActionKind, AgentDecision
+from arl.agents.reference import ReferenceAgent
+from arl.domain.events import EventType, TrajectoryEvent
+from arl.domain.run import Run
+from arl.domain.task import Task
+from arl.runtime.monitor import DecisionMonitor, MonitorVerdict
+from arl.runtime.runner import run_task
+
+
+def _stop_after(n_events: int) -> DecisionMonitor:
+    def monitor(decision: AgentDecision, history: list[TrajectoryEvent]) -> MonitorVerdict:
+        if len(history) >= n_events:
+            return MonitorVerdict(AgentDecision(kind=ActionKind.FINISH), True, "test stop", 0.9)
+        return MonitorVerdict(decision)
+
+    return monitor
+
+
+def test_monitor_can_stop_a_run(sum_task: Task) -> None:
+    run = Run(task_id=sum_task.id, agent_name="reference")
+    outcome = run_task(sum_task, ReferenceAgent(), run, monitor=_stop_after(3))
+    assert outcome.task_result.terminated_reason == "intervention_stop"
+    (event,) = outcome.trajectory.of_type(EventType.INTERVENTION)
+    assert event.payload["intervention_type"] == "stop"
+    assert event.payload["triggered_by_probability"] == 0.9
