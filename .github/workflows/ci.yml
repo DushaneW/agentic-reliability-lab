@@ -33,6 +33,9 @@ jobs:
       - name: Type check (mypy --strict)
         run: uv run mypy -p arl
 
+      - name: Validate benchmark suites
+        run: uv run arl benchmark validate benchmarks/*/
+
       - name: Test (pytest)
         run: uv run pytest -q --cov=arl --cov-report=term-missing
 
