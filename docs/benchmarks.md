@@ -220,3 +220,38 @@ inconsistency, not something introduced by this suite, and is left
 as-is here rather than fixed, since changing `RunStatus` semantics is a
 larger change than "add a failure-injection benchmark" and would need its
 own review of every place that reads `Run.status`.
+
+
+## The transforms suite
+
+`benchmarks/transforms` exists because every generated task in the older
+suites is the same operation (sum the numbers in `input.txt`). Each
+transforms task names a `reference_plan` in its metadata:
+
+```yaml
+metadata:
+  initial_files:
+    names.txt: "golf\nalpha\ngolf\n"
+  reference_plan:
+    op: unique_lines
+    input: names.txt
+    output: unique.txt
+```
+
+The reference agent reads `input`, applies `op`, and writes `output`.
+`sum`, `product` and `mean` go through the calculator tool (four tool
+calls); every other op is computed locally and written directly (three
+tool calls). That gives the reliability dataset two trajectory lengths and
+several file layouts instead of one.
+
+Expected values are computed by `scripts/generate_transform_tasks.py`
+with the standard library, independently of `arl/agents/transforms.py`.
+`tests/integration/test_transforms_benchmark.py` checks that the clean
+agent solves every task, that no grader passes on an untouched workspace,
+and that the YAML on disk matches the generator.
+
+Regenerate with:
+
+```bash
+uv run python scripts/generate_transform_tasks.py
+```
