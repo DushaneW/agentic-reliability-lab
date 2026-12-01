@@ -142,3 +142,8 @@ def test_numeric_range_bounds() -> None:
     spec = GraderSpec(kind="numeric_range", config={"path": "o.txt", "min": 1, "max": 2})
     assert grade(spec, _result({"o.txt": "1.5"}))[0]
     assert not grade(spec, _result({"o.txt": "2.5"}))[0]
+
+
+def test_numeric_range_open_upper_bound() -> None:
+    spec = GraderSpec(kind="numeric_range", config={"path": "o.txt", "min": 0})
+    assert grade(spec, _result({"o.txt": "1e9"}))[0]
