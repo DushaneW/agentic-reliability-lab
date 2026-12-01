@@ -59,3 +59,11 @@ questions matter when the score drives an intervention:
   first alarm fired, and the share of passing runs that raised a false
   alarm. `threshold_sweep` and `threshold_for_recall` help pick the
   threshold.
+
+```bash
+uv run arl reliability calibration --threshold 0.6
+```
+
+`calibration` generates fresh runs with seeds offset by `--base-seed`
+(default 10000) so they do not overlap the training runs, scores them with
+the saved model, and prints the reliability table and early-warning summary.
