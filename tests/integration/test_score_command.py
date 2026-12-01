@@ -73,3 +73,10 @@ def test_calibration_command(tmp_path: Path) -> None:
     )
     assert result.exit_code == 0, result.output
     assert "ECE" in result.output and "false alarms" in result.output
+
+
+def test_calibration_command_without_model(tmp_path: Path) -> None:
+    result = runner.invoke(
+        app, ["reliability", "calibration", "--model-path", str(tmp_path / "none.json")]
+    )
+    assert result.exit_code == 1
