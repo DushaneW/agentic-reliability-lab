@@ -16,14 +16,9 @@ from dataclasses import dataclass
 
 from arl.agents.base import ActionKind, AgentDecision
 from arl.domain.events import TrajectoryEvent
+from arl.domain.experiment import InterventionConfig
 from arl.reliability.features import extract_features
 from arl.reliability.model import ReliabilityModel
-
-
-@dataclass
-class InterventionConfig:
-    enabled: bool = False
-    probability_threshold: float = 0.6
 
 
 @dataclass
