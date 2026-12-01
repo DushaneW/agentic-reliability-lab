@@ -75,3 +75,13 @@ class TextTool(Tool):
         pattern = _compile(arguments.get("pattern"))
         lines = self._read(arguments.get("path")).splitlines()
         return str(sum(1 for line in lines if pattern.search(line)))
+
+    def _n(self, arguments: dict[str, Any]) -> int:
+        n = arguments.get("n", 10)
+        if not isinstance(n, int) or isinstance(n, bool) or n < 0:
+            raise ToolError("'n' must be a non-negative integer", "invalid_arguments")
+        return n
+
+    def _op_head(self, arguments: dict[str, Any]) -> str:
+        n = self._n(arguments)
+        return "\n".join(self._read(arguments.get("path")).splitlines()[:n])
