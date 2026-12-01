@@ -23,3 +23,12 @@ def test_head_and_tail() -> None:
     assert tool.run({"op": "head", "path": "app.log", "n": 1}).output == "INFO start"
     assert tool.run({"op": "tail", "path": "app.log", "n": 2}).output == "INFO ok\nERROR net"
     assert tool.run({"op": "tail", "path": "app.log", "n": 0}).output == ""
+
+
+def test_replace_rewrites_file() -> None:
+    fs = VirtualFilesystem({"a.txt": "cat hat cat"})
+    result = TextTool(fs).run(
+        {"op": "replace", "path": "a.txt", "pattern": "cat", "replacement": "dog"}
+    )
+    assert result.output == "replaced 2 occurrence(s) in a.txt"
+    assert fs.read("a.txt") == "dog hat dog"
