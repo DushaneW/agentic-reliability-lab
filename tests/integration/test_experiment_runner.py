@@ -62,3 +62,8 @@ def test_interventions_are_applied_and_counted(sum_task: Task) -> None:
     result = run_experiment("exp-5", config, [sum_task], reliability_model=_AlwaysFail())
     assert result.intervention_count == 1
     assert result.failures == 1
+
+
+def test_model_is_ignored_when_intervention_disabled(sum_task: Task) -> None:
+    result = run_experiment("exp-6", _config(), [sum_task], reliability_model=_AlwaysFail())
+    assert result.intervention_count == 0 and result.successes == 1
