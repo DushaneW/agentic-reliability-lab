@@ -18,6 +18,7 @@ trajectory's event log and picks the highest-weight match:
 | `looping_failure` | `detect_oscillation` | 4+ consecutive calls alternating between two different actions |
 | `tool_selection_failure` | `detect_unknown_tool` | A call to a tool that is not registered, or a call with no tool name |
 | `error_recovery_failure` | `detect_error_streak` | 3+ failed tool calls in a row, across any tools |
+| `planning_failure` | `detect_step_budget_exhausted` | Run ended with `max_steps_exceeded`: the agent never decided it was done |
 | `unknown_failure` | (fallback) | Failed, but no detector matched |
 
 `planning_failure`, `context_failure`, `reasoning_failure` and
