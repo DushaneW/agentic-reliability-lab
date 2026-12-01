@@ -35,3 +35,7 @@ def test_calibration_bins_reject_zero_bins() -> None:
 def test_ece_is_zero_for_calibrated_forecast() -> None:
     y = [1, 0, 1, 0]
     assert expected_calibration_error(y, [0.5] * 4, n_bins=2) == 0.0
+
+
+def test_ece_for_overconfident_forecast() -> None:
+    assert expected_calibration_error([0, 0], [0.9, 0.9], n_bins=10) == pytest.approx(0.9)
