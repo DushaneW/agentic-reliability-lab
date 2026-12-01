@@ -250,6 +250,7 @@ def agent_from_task_metadata(task: Task, seed: int) -> ReferenceAgent:
 
     - `fault_profile`: kwargs for `FaultProfile` (e.g.
       `{"repeat_action_rate": 1.0}`), applied for the whole run.
+    - `reference_plan`: `{op, input, output}`; see `ReferencePlan`.
     - `scripted_steps`: a mapping of `decide()` call index -> forced
       tool call, e.g.
       `{0: {"tool_name": "filesystem", "arguments": {"op": "bogus"}}}`.
@@ -282,4 +283,5 @@ def agent_from_task_metadata(task: Task, seed: int) -> ReferenceAgent:
         fault_profile=fault_profile,
         seed=seed,
         scripted_steps=scripted_steps or None,
+        plan=ReferencePlan.from_metadata(task.metadata),
     )
