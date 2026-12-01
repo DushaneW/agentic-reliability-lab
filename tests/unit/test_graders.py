@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from arl.domain.task import GraderSpec, TaskResult
-from arl.evaluation.graders import grade
+from arl.evaluation.graders import grade, validate_spec
 
 
 def _result(files: dict[str, str] | None = None, reason: str = "agent_finished") -> TaskResult:
@@ -187,3 +187,7 @@ def test_any_of_accepts_alternatives() -> None:
     )
     assert grade(spec, _result({"o.txt": "6.0"}))[0]
     assert not grade(spec, _result({"o.txt": "7"}))[0]
+
+
+def test_validate_spec_accepts_good_spec() -> None:
+    assert validate_spec(GraderSpec(kind="file_exists", config={"path": "a"})) == []
