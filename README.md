@@ -2,7 +2,7 @@
 
 # Agentic Reliability Lab (ARL)
 
-**Benchmark, Telemetry, Fault-Injection & Early-Warning Prediction Framework for Autonomous AI Agents**
+**Run tool-using agents on deterministic tasks, record every step, diagnose failures, and predict them before the run ends.**
 
 [![Python](https://img.shields.io/badge/python-3.12+-blue.svg)](#installation)
 [![Package Manager](https://img.shields.io/badge/uv-supported-purple.svg)](https://github.com/astral-sh/uv)
