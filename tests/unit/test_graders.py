@@ -45,3 +45,10 @@ def test_numeric_grader_rejects_value_outside_tolerance() -> None:
         kind="numeric_file_equals", config={"path": "o.txt", "expected": 1.0, "tolerance": 0.01}
     )
     assert not grade(spec, _result({"o.txt": "1.02"}))[0]
+
+
+def test_numeric_grader_rejects_non_number() -> None:
+    spec = GraderSpec(kind="numeric_file_equals", config={"path": "o.txt", "expected": 1})
+    success, _, detail = grade(spec, _result({"o.txt": "one"}))
+    assert not success
+    assert "does not contain a number" in detail
