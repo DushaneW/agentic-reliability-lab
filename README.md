@@ -188,7 +188,7 @@ ARL groups benchmarks into suites targeting specific operations:
 | `benchmarks/tool_use` | 5 | Same operation with larger inputs. |
 | `benchmarks/recovery` | 3 | Degenerate inputs: zero, cancelling pairs, large magnitudes. |
 | `benchmarks/adversarial` | 3 | Tight step budgets (`max_steps=4`). |
-| `benchmarks/failures` | 5 | One deterministic trajectory per failure detector. |
+| `benchmarks/failures` | 10 | Deterministic trajectories that each trigger one failure category. |
 | `benchmarks/transforms` | 51 | Eighteen ops (mean, median, sort, dedupe, counts, case, ...) the reference agent can solve. |
 | `benchmarks/diverse` | 10 | Hand-written multi-file tasks for LLM agents; the reference agent cannot solve them. |
 
