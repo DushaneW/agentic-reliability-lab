@@ -118,3 +118,11 @@ def confusion_at(
         else:
             tn += 1
     return ThresholdStats(threshold, tp, fp, tn, fn)
+
+
+def threshold_sweep(
+    y_true: Sequence[int], y_prob: Sequence[float], thresholds: Sequence[float] | None = None
+) -> list[ThresholdStats]:
+    """confusion_at() for each threshold (default 0.1, 0.2, ..., 0.9)."""
+    grid = thresholds if thresholds is not None else [round(0.1 * i, 1) for i in range(1, 10)]
+    return [confusion_at(y_true, y_prob, t) for t in grid]
