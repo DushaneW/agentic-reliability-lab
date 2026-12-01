@@ -62,3 +62,10 @@ def test_move_removes_source() -> None:
     result = FilesystemTool(fs).run({"op": "move", "path": "a.txt", "destination": "b.txt"})
     assert result.success
     assert fs.list_files() == ["b.txt"]
+
+
+def test_copy_requires_destination_and_source() -> None:
+    tool = FilesystemTool(VirtualFilesystem({"a.txt": "x"}))
+    assert not tool.run({"op": "copy", "path": "a.txt"}).success
+    missing = tool.run({"op": "copy", "path": "zz.txt", "destination": "b.txt"})
+    assert (missing.error or "").startswith("not_found")
