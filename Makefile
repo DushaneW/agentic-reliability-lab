@@ -1,4 +1,4 @@
-.PHONY: install test lint format typecheck check benchmark dashboard clean
+.PHONY: install test lint format typecheck check benchmark validate coverage tasks dashboard clean
 
 install:
 	uv sync
@@ -21,6 +21,9 @@ check: lint typecheck test
 
 benchmark:
 	uv run arl benchmark run benchmarks/smoke
+
+validate:
+	uv run arl benchmark validate benchmarks/*/
 
 dashboard:
 	uv run uvicorn arl.dashboard.app:app --reload --port 8000
