@@ -5,6 +5,7 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from arl.cli.main import app
+from arl.storage.repository import Repository
 
 runner = CliRunner()
 FIXTURE = "tests/fixtures/mini_benchmark"
@@ -28,3 +29,17 @@ def test_runs_list_empty_db(tmp_path: Path) -> None:
     result = runner.invoke(app, ["runs", "list", "--db", str(tmp_path / "empty.db")])
     assert result.exit_code == 0
     assert "No runs found" in result.output
+
+
+def _run_id(db: str) -> str:
+    repo = Repository(db)
+    run_id = repo.list_runs()[0].id
+    repo.close()
+    return run_id
+
+
+def test_runs_inspect_by_prefix(tmp_path: Path) -> None:
+    db = _seed_db(tmp_path)
+    result = runner.invoke(app, ["runs", "inspect", _run_id(db)[:8], "--db", db])
+    assert result.exit_code == 0, result.output
+    assert "tool_call" in result.output
