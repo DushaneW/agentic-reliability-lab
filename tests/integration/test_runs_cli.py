@@ -140,3 +140,11 @@ def test_runs_delete_declined(tmp_path: Path) -> None:
     assert result.exit_code == 1
     with Repository(db) as repo:
         assert repo.count_runs() == 1
+
+
+def test_benchmark_validate_ok() -> None:
+    result = runner.invoke(
+        app, ["benchmark", "validate", "benchmarks/smoke", "benchmarks/transforms"]
+    )
+    assert result.exit_code == 0
+    assert "tasks OK" in result.output
