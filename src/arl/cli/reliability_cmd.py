@@ -167,7 +167,7 @@ def evaluate_cmd(
     if not path.exists():
         console.print(f"[red]No metrics file at {path}. Run `arl reliability train` first.[/red]")
         raise typer.Exit(1)
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         data = json.load(f)
 
     table = Table("Metric", "Value")
