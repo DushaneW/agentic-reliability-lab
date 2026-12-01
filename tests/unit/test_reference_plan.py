@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 
 from arl.agents.reference import ReferenceAgent, ReferencePlan
+from arl.domain.events import EventType
 from arl.domain.run import Run
 from arl.domain.task import Task
 from arl.runtime.runner import run_task
@@ -55,3 +56,11 @@ def test_agent_runs_sort_asc_plan(sum_task: Task) -> None:
 
 def test_agent_runs_unique_lines_plan(sum_task: Task) -> None:
     assert _final_output(sum_task, "unique_lines", "a\nb\na") == "a\nb"
+
+
+def test_local_plan_uses_three_tool_calls(sum_task: Task) -> None:
+    task = sum_task.model_copy(update={"metadata": {"initial_files": {"input.txt": "1 2"}}})
+    agent = ReferenceAgent(plan=ReferencePlan(op="max"))
+    outcome = run_task(task, agent, Run(task_id=task.id, agent_name="reference"))
+    calls = outcome.trajectory.of_type(EventType.TOOL_CALL)
+    assert [c.payload["tool_name"] for c in calls] == ["filesystem"] * 3
