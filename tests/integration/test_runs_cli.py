@@ -148,3 +148,9 @@ def test_benchmark_validate_ok() -> None:
     )
     assert result.exit_code == 0
     assert "tasks OK" in result.output
+
+
+def test_benchmark_validate_reports_bad_suite(tmp_path: Path) -> None:
+    (tmp_path / "bad.yaml").write_text("id: x\n", encoding="utf-8")
+    result = runner.invoke(app, ["benchmark", "validate", str(tmp_path)])
+    assert result.exit_code == 1
