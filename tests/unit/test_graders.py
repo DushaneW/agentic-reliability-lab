@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from arl.domain.task import GraderSpec, TaskResult
 from arl.evaluation.graders import grade
 
@@ -73,3 +75,8 @@ def test_termination_reason_matches() -> None:
     spec = GraderSpec(kind="termination_reason", config={"reason": "timeout"})
     assert grade(spec, _result(reason="timeout"))[0]
     assert not grade(spec, _result(reason="agent_finished"))[0]
+
+
+def test_unknown_grader_kind_raises() -> None:
+    with pytest.raises(ValueError, match="Unknown grader kind"):
+        grade(GraderSpec(kind="vibes"), _result())
