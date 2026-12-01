@@ -191,6 +191,7 @@ class ReferenceAgent(Agent):
         if not numbers:
             return "0"
         return "+".join(numbers)
+
     @staticmethod
     def _find_last_calculator_result(history: list[TrajectoryEvent]) -> str:
         for event in reversed(history):
