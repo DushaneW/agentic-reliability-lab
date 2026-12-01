@@ -1,7 +1,12 @@
 from __future__ import annotations
 
-from arl.agents.transforms import numbers_in
+from arl.agents.transforms import format_number, numbers_in
 
 
 def test_numbers_in_skips_words_and_commas() -> None:
     assert numbers_in("a 1, 2.5 b -3") == [1.0, 2.5, -3.0]
+
+
+def test_format_number_drops_trailing_zero() -> None:
+    assert format_number(4.0) == "4"
+    assert format_number(-2.5) == "-2.5"
