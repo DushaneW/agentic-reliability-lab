@@ -19,6 +19,9 @@ typecheck:
 
 check: lint typecheck test
 
+coverage:
+	uv run pytest -q --cov=arl --cov-report=term-missing
+
 benchmark:
 	uv run arl benchmark run benchmarks/smoke
 
