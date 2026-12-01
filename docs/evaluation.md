@@ -60,3 +60,4 @@ See `examples/custom_benchmark.py` for a worked example.
 | `lines_equal` | `path`, `expected`, `ordered` | non-empty lines match; partial score for overlap |
 | `file_absent` | `path` | file does not exist at the end of the run |
 | `file_exists` | `path` | file exists, any content |
+| `json_file_equals` | `path`, `expected` | parsed JSON equals `expected` |
