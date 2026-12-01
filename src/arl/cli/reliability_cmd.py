@@ -195,4 +195,6 @@ def _print_metrics(metrics: EvalMetrics) -> None:
     table.add_row("Recall", f"{metrics.recall:.3f}")
     table.add_row("F1", f"{metrics.f1:.3f}")
     table.add_row("False positive rate", f"{metrics.false_positive_rate:.3f}")
+    table.add_row("Brier score", f"{metrics.brier:.3f}")
+    table.add_row("Expected calibration error", f"{metrics.expected_calibration_error:.3f}")
     console.print(table)
