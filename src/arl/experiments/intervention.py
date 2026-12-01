@@ -19,6 +19,7 @@ from arl.domain.events import TrajectoryEvent
 from arl.domain.experiment import InterventionConfig
 from arl.reliability.features import extract_features
 from arl.reliability.model import ReliabilityModel
+from arl.runtime.monitor import DecisionMonitor, MonitorVerdict
 
 
 @dataclass
@@ -57,3 +58,18 @@ def maybe_intervene(
     return InterventionOutcome(
         decision=proposed, intervened=False, predicted_probability=probability
     )
+
+
+def make_monitor(model: ReliabilityModel, config: InterventionConfig) -> DecisionMonitor:
+    """Adapt maybe_intervene() to the runtime's DecisionMonitor hook."""
+
+    def monitor(decision: AgentDecision, history: list[TrajectoryEvent]) -> MonitorVerdict:
+        outcome = maybe_intervene(decision, history, model, config)
+        return MonitorVerdict(
+            decision=outcome.decision,
+            intervened=outcome.intervened,
+            reason=outcome.decision.rationale if outcome.intervened else "",
+            probability=outcome.predicted_probability,
+        )
+
+    return monitor
