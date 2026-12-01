@@ -169,3 +169,7 @@ def test_all_of_requires_every_grader() -> None:
     assert grade(spec, _result({"a": "1"}))[0]
     success, score, _ = grade(spec, _result({"a": "1", "b": "2"}))
     assert not success and score == 0.5
+
+
+def test_all_of_empty_list_fails() -> None:
+    assert not grade(GraderSpec(kind="all_of", config={"graders": []}), _result())[0]
