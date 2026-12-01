@@ -51,3 +51,8 @@ def test_confusion_at_threshold() -> None:
     assert (stats.true_positives, stats.false_negatives) == (1, 1)
     assert (stats.false_positives, stats.true_negatives) == (1, 1)
     assert stats.precision == 0.5 and stats.recall == 0.5 and stats.false_positive_rate == 0.5
+
+
+def test_confusion_rates_without_positives() -> None:
+    stats = confusion_at([0, 0], [0.1, 0.2], threshold=0.5)
+    assert stats.precision == 0.0 and stats.recall == 0.0
