@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from arl.agents.reference import FaultProfile, ReferenceAgent
+from arl.domain.events import EventType, TrajectoryEvent
 from arl.domain.run import Run
 from arl.domain.task import Task
 from arl.reliability.features import (
@@ -36,3 +37,16 @@ def test_looping_run_has_long_identical_run(sum_task: Task) -> None:
     clean = extract_extended_features(clean_run.trajectory.events)
     assert clean.values["longest_identical_run"] == 1.0
     assert looping.values["longest_identical_run"] >= 3.0
+
+
+def test_longest_error_streak_resets_on_success() -> None:
+    def ev(i: int, t: EventType) -> TrajectoryEvent:
+        return TrajectoryEvent(run_id="r", step_index=i, event_type=t, payload={})
+
+    events = [
+        ev(0, EventType.TOOL_ERROR),
+        ev(1, EventType.TOOL_ERROR),
+        ev(2, EventType.TOOL_RESULT),
+        ev(3, EventType.TOOL_ERROR),
+    ]
+    assert extract_extended_features(events).values["longest_error_streak"] == 2.0
