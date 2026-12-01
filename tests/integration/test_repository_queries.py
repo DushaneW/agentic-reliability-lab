@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from arl.domain.evaluation import FailureCategory, FailureDiagnosis
 from arl.domain.events import EventType, TrajectoryEvent
 from arl.domain.metric import Metric
 from arl.domain.run import Run, RunStatus
@@ -54,3 +55,13 @@ def test_delete_run_removes_dependents(tmp_path: Path) -> None:
 
 def test_delete_missing_run(tmp_path: Path) -> None:
     assert not Repository(tmp_path / "arl.db").delete_run("nope")
+
+
+def test_list_failure_diagnoses(tmp_path: Path) -> None:
+    repo = Repository(tmp_path / "arl.db")
+    _save(repo, "a")
+    repo.save_failure_diagnosis(
+        FailureDiagnosis(run_id="a", category=FailureCategory.LOOPING_FAILURE, confidence=0.8)
+    )
+    (diagnosis,) = repo.list_failure_diagnoses()
+    assert diagnosis.category == FailureCategory.LOOPING_FAILURE
