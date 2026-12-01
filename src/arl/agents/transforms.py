@@ -30,3 +30,8 @@ def format_number(value: float) -> str:
 def max_number(text: str) -> str:
     values = numbers_in(text)
     return format_number(max(values)) if values else ""
+
+
+def min_number(text: str) -> str:
+    values = numbers_in(text)
+    return format_number(min(values)) if values else ""
