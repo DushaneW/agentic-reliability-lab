@@ -13,3 +13,8 @@ def test_search_returns_matching_title() -> None:
 def test_search_matches_body_text() -> None:
     tool = SearchTool({"Doc": "the answer is forty-two"})
     assert "Doc" in tool.run({"query": "answer"}).output
+
+
+def test_search_without_hits_says_no_results() -> None:
+    tool = SearchTool({"Doc": "nothing relevant"})
+    assert tool.run({"query": "zebra"}).output == "no results"
