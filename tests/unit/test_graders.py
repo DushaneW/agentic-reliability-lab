@@ -112,3 +112,9 @@ def test_lines_equal_partial_score() -> None:
     spec = GraderSpec(kind="lines_equal", config={"path": "o.txt", "expected": ["a", "b"]})
     success, score, _ = grade(spec, _result({"o.txt": "a\nz"}))
     assert not success and score == 0.5
+
+
+def test_file_absent() -> None:
+    spec = GraderSpec(kind="file_absent", config={"path": "tmp.txt"})
+    assert grade(spec, _result({"keep.txt": "x"}))[0]
+    assert not grade(spec, _result({"tmp.txt": ""}))[0]
