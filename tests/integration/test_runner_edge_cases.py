@@ -37,3 +37,8 @@ def test_max_steps_exceeded(sum_task: Task) -> None:
     outcome = run_task(task, ReferenceAgent(), Run(task_id=task.id, agent_name="reference"))
     assert outcome.task_result.terminated_reason == "max_steps_exceeded"
     assert outcome.task_result.steps_taken == 2
+
+
+def test_final_files_include_initial_files(sum_task: Task) -> None:
+    outcome = run_task(sum_task, ReferenceAgent(), Run(task_id=sum_task.id, agent_name="reference"))
+    assert outcome.task_result.output["files"]["input.txt"] == "1 2 3"
