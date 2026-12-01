@@ -1,0 +1,33 @@
+id: transforms-line_count-03
+description: notes.txt has some blank lines. Write the number of non-blank lines to
+  count.txt.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: file_equals
+  config:
+    path: count.txt
+    expected: '6'
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    notes.txt: 'delta november foxtrot
+
+
+      bravo
+
+      foxtrot delta kilo
+
+      charlie juliet kilo
+
+      india india
+
+      alpha
+
+      '
+  reference_plan:
+    op: line_count
+    input: notes.txt
+    output: count.txt
