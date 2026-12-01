@@ -52,3 +52,8 @@ def test_numeric_grader_rejects_non_number() -> None:
     success, _, detail = grade(spec, _result({"o.txt": "one"}))
     assert not success
     assert "does not contain a number" in detail
+
+
+def test_numeric_grader_missing_file() -> None:
+    spec = GraderSpec(kind="numeric_file_equals", config={"path": "o.txt", "expected": 1})
+    assert not grade(spec, _result())[0]
