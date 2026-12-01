@@ -118,3 +118,8 @@ def test_runs_stats(tmp_path: Path) -> None:
     result = runner.invoke(app, ["runs", "stats", "--db", db])
     assert result.exit_code == 0
     assert "1/1 evaluated runs passed" in result.output
+
+
+def test_runs_stats_empty(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["runs", "stats", "--db", str(tmp_path / "e.db")])
+    assert "No evaluated runs" in result.output
