@@ -46,3 +46,13 @@ GRADERS["my_grader"] = MyGrader()
 ```
 
 See `examples/custom_benchmark.py` for a worked example.
+
+
+## Grader reference
+
+| Kind | Config | Passes when |
+|---|---|---|
+| `file_equals` | `path`, `expected` | file content equals `expected` (surrounding whitespace ignored) |
+| `numeric_file_equals` | `path`, `expected`, `tolerance` | file holds a number within `tolerance` of `expected` |
+| `file_contains` | `path`, `contains` | substring is present |
+| `termination_reason` | `reason` | the run ended for that reason |
