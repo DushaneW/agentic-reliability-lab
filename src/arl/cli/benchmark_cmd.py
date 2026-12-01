@@ -57,6 +57,24 @@ def list_benchmarks(
     console.print(table)
 
 
+@app.command("validate")
+def validate_benchmarks(
+    paths: list[str] = typer.Argument(..., help="Benchmark suite directories"),
+) -> None:
+    """Load suites without running them; report schema and grader problems."""
+    failed = False
+    for path in paths:
+        try:
+            tasks = load_benchmark(path)
+        except (OSError, ValueError) as exc:
+            console.print(f"[red]{path}: {exc}[/red]")
+            failed = True
+            continue
+        console.print(f"[green]{path}: {len(tasks)} tasks OK[/green]")
+    if failed:
+        raise typer.Exit(1)
+
+
 @app.command("run")
 def run_benchmark(
     path: str = typer.Argument(..., help="Path to a benchmark suite, e.g. benchmarks/smoke"),
