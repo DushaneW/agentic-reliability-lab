@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from arl.agents.reference import ReferenceAgent, ReferencePlan
+from arl.agents.reference import ReferenceAgent, ReferencePlan, agent_from_task_metadata
 from arl.domain.events import EventType
 from arl.domain.run import Run
 from arl.domain.task import Task
@@ -64,3 +64,10 @@ def test_local_plan_uses_three_tool_calls(sum_task: Task) -> None:
     outcome = run_task(task, agent, Run(task_id=task.id, agent_name="reference"))
     calls = outcome.trajectory.of_type(EventType.TOOL_CALL)
     assert [c.payload["tool_name"] for c in calls] == ["filesystem"] * 3
+
+
+def test_agent_from_metadata_reads_plan(sum_task: Task) -> None:
+    task = sum_task.model_copy(
+        update={"metadata": {"initial_files": {}, "reference_plan": {"op": "min"}}}
+    )
+    assert agent_from_task_metadata(task, seed=0).plan.op == "min"
