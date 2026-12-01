@@ -123,3 +123,12 @@ def test_runs_stats(tmp_path: Path) -> None:
 def test_runs_stats_empty(tmp_path: Path) -> None:
     result = runner.invoke(app, ["runs", "stats", "--db", str(tmp_path / "e.db")])
     assert "No evaluated runs" in result.output
+
+
+def test_runs_delete(tmp_path: Path) -> None:
+    db = _seed_db(tmp_path)
+    run_id = _run_id(db)
+    result = runner.invoke(app, ["runs", "delete", run_id[:8], "--db", db, "--yes"])
+    assert result.exit_code == 0, result.output
+    with Repository(db) as repo:
+        assert repo.count_runs() == 0
