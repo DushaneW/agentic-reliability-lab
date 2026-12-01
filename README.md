@@ -181,12 +181,17 @@ ARL groups benchmarks into suites targeting specific operations:
 
 | Suite | Tasks | Purpose |
 | :--- | :---: | :--- |
-| `benchmarks/smoke` | 2 | Sanity check of the execution harness, virtual filesystem, and grading pipeline. |
-| `benchmarks/coding` | 5 | Code manipulation, file generation, and structured transformation tasks. |
-| `benchmarks/tool_use` | 6 | Multi-step tool chaining and argument formatting verification. |
-| `benchmarks/recovery` | 5 | Transient error handling and state recovery scenarios. |
-| `benchmarks/adversarial` | 5 | Edge-case inputs and hostile environment states. |
-| `benchmarks/diverse` | 10 | Multi-file operations: word counting, log filtering, sorting, misleading paths, and prompt-injection tests. |
+| `benchmarks/smoke` | 2 | Sanity check of the runtime, filesystem and grading pipeline. |
+| `benchmarks/coding` | 10 | Sum the numbers in `input.txt`; input size varies with difficulty. |
+| `benchmarks/tool_use` | 5 | Same operation with larger inputs. |
+| `benchmarks/recovery` | 3 | Degenerate inputs: zero, cancelling pairs, large magnitudes. |
+| `benchmarks/adversarial` | 3 | Tight step budgets (`max_steps=4`). |
+| `benchmarks/failures` | 5 | One deterministic trajectory per failure detector. |
+| `benchmarks/transforms` | 51 | Eighteen ops (mean, median, sort, dedupe, counts, case, ...) the reference agent can solve. |
+| `benchmarks/diverse` | 10 | Hand-written multi-file tasks for LLM agents; the reference agent cannot solve them. |
+
+The first five suites are generated and all use one operation (sum). That
+is why `transforms` exists; see [`docs/benchmarks.md`](docs/benchmarks.md).
 
 See [`docs/benchmarks.md`](docs/benchmarks.md) for benchmark details.
 
