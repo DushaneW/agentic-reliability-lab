@@ -18,13 +18,27 @@
 
 ## Overview
 
-Autonomous agent runs often fail in structural ways before a task times out or finishes: tools get called repeatedly with identical arguments, execution errors are retried without changes, or the agent stops early without completing the task.
+Agent runs usually go wrong in recognisable ways well before they time out:
+the same tool call repeated with the same arguments, a failing call retried
+unchanged, an agent that stops early or never writes its output.
 
-**Agentic Reliability Lab (ARL)** provides infrastructure to capture, evaluate, and predict these failure modes:
+ARL is a small, local lab for studying that:
 
-1. **Typed Trajectory Telemetry:** Captures model decisions, tool calls, arguments, and environment responses inside a sandboxed virtual filesystem.
-2. **State-Based Evaluation:** Grades task outcomes directly against verifiable environment state without "LLM-as-a-judge" heuristics.
-3. **Early-Warning Prediction:** Extracts trajectory features at `20%`, `40%`, `60%`, `80%`, and `100%` completion horizons to predict whether an active run will fail before it finishes.
+1. **Record.** Every decision, tool call and tool result becomes a typed
+   event in a trajectory, stored in SQLite. Tools run against an in-memory
+   filesystem, so runs are deterministic and never touch the host disk.
+2. **Grade.** Deterministic graders check the final workspace state. No
+   LLM-as-judge.
+3. **Diagnose.** Rule-based detectors assign a failure category with the
+   exact event ids as evidence.
+4. **Predict.** A logistic regression over nine trajectory features scores
+   partial trajectories (20%..100% of the run) and can stop a run that is
+   likely to fail.
+
+The agent most experiments use is a scripted reference policy with
+injectable faults, not an LLM, so the numbers below describe synthetic
+failure shapes. An adapter for real models (Anthropic, OpenAI-compatible)
+is included. See [`docs/research/limitations.md`](docs/research/limitations.md).
 
 ---
 
