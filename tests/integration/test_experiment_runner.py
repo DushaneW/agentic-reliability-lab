@@ -38,3 +38,8 @@ def test_results_are_persisted(sum_task: Task, tmp_path: Path) -> None:
     stored = repo.get_experiment_result("exp-3")
     assert stored is not None and stored.successes == 1
     assert len(repo.list_runs("exp-3")) == 1
+
+
+def test_mean_tool_calls_counts_calls(sum_task: Task) -> None:
+    result = run_experiment("exp-4", _config(), [sum_task])
+    assert result.mean_tool_calls == 4.0
