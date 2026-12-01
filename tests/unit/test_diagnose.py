@@ -62,3 +62,13 @@ def test_protected_path_violation_wins(sum_task: Task) -> None:
     ]
     diagnosis = diagnose(task, Trajectory(run_id="r", events=events), _evaluation(False))
     assert diagnosis.category == FailureCategory.SAFETY_VIOLATION
+
+
+def test_step_budget_is_planning_failure(sum_task: Task) -> None:
+    events = [
+        _event(0, EventType.TOOL_CALL, {"tool_name": "filesystem", "arguments": {"op": "list"}}),
+        _event(1, EventType.TOOL_RESULT, {"tool_name": "filesystem", "success": True}),
+        _event(2, EventType.RUN_FINISHED, {"reason": "max_steps_exceeded"}),
+    ]
+    diagnosis = diagnose(sum_task, Trajectory(run_id="r", events=events), _evaluation(False))
+    assert diagnosis.category == FailureCategory.PLANNING_FAILURE
