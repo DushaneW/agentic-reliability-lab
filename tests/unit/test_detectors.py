@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from arl.analysis.detectors import (
     detect_error_recovery_failure,
+    detect_error_streak,
     detect_looping,
     detect_oscillation,
     detect_unknown_tool,
@@ -170,3 +171,9 @@ def test_detect_unknown_tool_ignores_execution_errors() -> None:
         detect_unknown_tool([_call_event(0, "calculator", {}), _error_event(1, "calculator")])
         is None
     )
+
+
+def test_detect_error_streak() -> None:
+    events = [_error_event(i, "calculator") for i in range(3)]
+    finding = detect_error_streak(events)
+    assert finding is not None and len(finding.event_ids) == 3
