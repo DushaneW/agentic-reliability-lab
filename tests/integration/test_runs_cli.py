@@ -86,3 +86,9 @@ def test_benchmark_run_json(tmp_path: Path) -> None:
 def test_benchmark_run_rejects_unknown_agent(tmp_path: Path) -> None:
     result = runner.invoke(app, ["benchmark", "run", FIXTURE, "--agent", "magic"])
     assert result.exit_code == 2
+
+
+def test_benchmark_run_llm_requires_model(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["benchmark", "run", FIXTURE, "--agent", "llm"])
+    assert result.exit_code == 2
+    assert "--model" in result.output
