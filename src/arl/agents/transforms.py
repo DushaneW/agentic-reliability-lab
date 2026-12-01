@@ -91,3 +91,13 @@ def range_of_numbers(text: str) -> str:
     """max - min, the spread of the numbers in the input."""
     values = numbers_in(text)
     return format_number(max(values) - min(values)) if values else ""
+
+
+def median_number(text: str) -> str:
+    values = sorted(numbers_in(text))
+    if not values:
+        return ""
+    mid = len(values) // 2
+    if len(values) % 2:
+        return format_number(values[mid])
+    return format_number((values[mid - 1] + values[mid]) / 2)
