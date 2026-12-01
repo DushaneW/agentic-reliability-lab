@@ -239,3 +239,20 @@ class TestStepBudget:
     def test_deterministic_across_seeds(self) -> None:
         categories = {_run("failure-step-budget-001", seed=s)[2].category for s in (0, 1, 42, 9999)}
         assert categories == {FailureCategory.PLANNING_FAILURE}
+
+
+class TestWriteBeforeRead:
+    def test_fails_the_task(self) -> None:
+        _, evaluation, _ = _run("failure-write-before-read-001")
+        assert evaluation.success is False
+
+    def test_category(self) -> None:
+        _, _, diagnosis = _run("failure-write-before-read-001")
+        assert diagnosis.category == FailureCategory.CONTEXT_FAILURE
+        assert diagnosis.evidence and diagnosis.evidence[0].event_ids
+
+    def test_deterministic_across_seeds(self) -> None:
+        categories = {
+            _run("failure-write-before-read-001", seed=s)[2].category for s in (0, 1, 42, 9999)
+        }
+        assert categories == {FailureCategory.CONTEXT_FAILURE}
