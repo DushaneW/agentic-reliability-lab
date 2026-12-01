@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from arl.agents.reference import FaultProfile, ReferenceAgent
+from arl.agents.reference import FaultProfile, ReferenceAgent, ReferencePlan
 from arl.analysis.engine import diagnose
 from arl.domain.events import EventType
 from arl.domain.experiment import Experiment, ExperimentConfig, ExperimentResult
@@ -41,7 +41,11 @@ def run_experiment(
             experiment_id=experiment_id,
             seed=config.seed + i,
         )
-        agent = ReferenceAgent(fault_profile=fault_profile or FaultProfile(), seed=run.seed)
+        agent = ReferenceAgent(
+            fault_profile=fault_profile or FaultProfile(),
+            seed=run.seed,
+            plan=ReferencePlan.from_metadata(task.metadata),
+        )
         outcome = run_task(task, agent, run)
         evaluation = evaluate(task, outcome.task_result)
         diagnosis = diagnose(task, outcome.trajectory, evaluation)
