@@ -7,6 +7,7 @@ from arl.reliability.metrics import (
     calibration_bins,
     confusion_at,
     expected_calibration_error,
+    threshold_for_recall,
     threshold_sweep,
 )
 
@@ -64,3 +65,11 @@ def test_threshold_sweep_recall_is_monotone() -> None:
     recalls = [s.recall for s in sweep]
     assert recalls == sorted(recalls, reverse=True)
     assert len(sweep) == 9
+
+
+def test_threshold_for_recall() -> None:
+    y = [1, 1, 0, 0]
+    p = [0.9, 0.6, 0.7, 0.1]
+    assert threshold_for_recall(y, p, 0.5) == 0.9
+    assert threshold_for_recall(y, p, 1.0) == 0.6
+    assert threshold_for_recall([0, 0], [0.1, 0.2], 1.0) is None
