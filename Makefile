@@ -28,6 +28,10 @@ benchmark:
 validate:
 	uv run arl benchmark validate benchmarks/*/
 
+tasks:
+	uv run python scripts/generate_benchmark_tasks.py
+	uv run python scripts/generate_transform_tasks.py
+
 dashboard:
 	uv run uvicorn arl.dashboard.app:app --reload --port 8000
 
