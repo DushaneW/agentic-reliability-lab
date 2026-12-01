@@ -14,3 +14,10 @@ def test_recorder_assigns_increasing_step_indices() -> None:
 def test_recorder_tags_events_with_run_id() -> None:
     event = TrajectoryRecorder("run-9").record(EventType.RUN_STARTED, {})
     assert event.run_id == "run-9"
+
+
+def test_recorder_redacts_string_payload_values() -> None:
+    recorder = TrajectoryRecorder("r")
+    event = recorder.record(EventType.TOOL_RESULT, {"result_summary": "token=abc", "n": 3})
+    assert event.payload["result_summary"] == "[REDACTED]"
+    assert event.payload["n"] == 3
