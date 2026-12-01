@@ -48,3 +48,10 @@ def test_overlong_pattern_is_rejected() -> None:
 def test_missing_file_is_not_found() -> None:
     result = _tool().run({"op": "head", "path": "nope.log"})
     assert (result.error or "").startswith("not_found")
+
+
+def test_unknown_op_and_bad_n() -> None:
+    tool = _tool()
+    assert not tool.run({"op": "explode", "path": "app.log"}).success
+    assert not tool.run({"op": "head", "path": "app.log", "n": -1}).success
+    assert not tool.run({"op": "head", "path": "app.log", "n": True}).success
