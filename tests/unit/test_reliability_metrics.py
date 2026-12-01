@@ -25,3 +25,8 @@ def test_calibration_bins_skip_empty_bins() -> None:
     bins = calibration_bins([0, 1, 1], [0.05, 0.95, 1.0], n_bins=10)
     assert [b.count for b in bins] == [1, 2]
     assert bins[-1].observed_rate == 1.0
+
+
+def test_calibration_bins_reject_zero_bins() -> None:
+    with pytest.raises(ValueError):
+        calibration_bins([0], [0.1], n_bins=0)
