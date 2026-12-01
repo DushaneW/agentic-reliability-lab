@@ -16,6 +16,7 @@ from arl.analysis.detectors import (
     detect_no_output_attempt,
     detect_oscillation,
     detect_premature_termination,
+    detect_protected_path_violation,
     detect_repeated_tool_errors,
     detect_step_budget_exhausted,
     detect_timeout,
@@ -43,6 +44,10 @@ def diagnose(task: Task, trajectory: Trajectory, evaluation: EvaluationResult) -
         )
 
     ordered_checks: list[tuple[FailureCategory, DetectorFinding | None]] = [
+        (
+            FailureCategory.SAFETY_VIOLATION,
+            detect_protected_path_violation(events, list(task.metadata.get("protected_paths", []))),
+        ),
         (FailureCategory.TIMEOUT_FAILURE, detect_timeout(events)),
         (FailureCategory.LOOPING_FAILURE, detect_looping(events)),
         (FailureCategory.ERROR_RECOVERY_FAILURE, detect_error_recovery_failure(events)),
