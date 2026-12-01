@@ -12,6 +12,7 @@ Inputs are plain sequences so the functions work on any model's output.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 
 def _check(y_true: Sequence[int], y_prob: Sequence[float]) -> None:
@@ -25,3 +26,43 @@ def brier_score(y_true: Sequence[int], y_prob: Sequence[float]) -> float:
     """Mean squared error between predicted probability and the 0/1 outcome."""
     _check(y_true, y_prob)
     return sum((p - y) ** 2 for y, p in zip(y_true, y_prob, strict=True)) / len(y_true)
+
+
+@dataclass(frozen=True)
+class CalibrationBin:
+    lower: float
+    upper: float
+    count: int
+    mean_predicted: float
+    observed_rate: float
+
+
+def calibration_bins(
+    y_true: Sequence[int], y_prob: Sequence[float], n_bins: int = 10
+) -> list[CalibrationBin]:
+    """Equal-width probability bins; empty bins are omitted.
+
+    The last bin is closed on the right so a probability of exactly 1.0 is
+    counted.
+    """
+    _check(y_true, y_prob)
+    if n_bins < 1:
+        raise ValueError("n_bins must be >= 1")
+    buckets: list[list[tuple[int, float]]] = [[] for _ in range(n_bins)]
+    for y, p in zip(y_true, y_prob, strict=True):
+        index = min(int(p * n_bins), n_bins - 1)
+        buckets[index].append((y, p))
+    bins: list[CalibrationBin] = []
+    for i, bucket in enumerate(buckets):
+        if not bucket:
+            continue
+        bins.append(
+            CalibrationBin(
+                lower=i / n_bins,
+                upper=(i + 1) / n_bins,
+                count=len(bucket),
+                mean_predicted=sum(p for _, p in bucket) / len(bucket),
+                observed_rate=sum(y for y, _ in bucket) / len(bucket),
+            )
+        )
+    return bins
