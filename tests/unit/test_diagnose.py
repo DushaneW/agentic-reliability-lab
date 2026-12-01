@@ -48,3 +48,17 @@ def test_confidence_is_capped(sum_task: Task) -> None:
     events = [_event(0, EventType.RUN_FAILED, {"reason": "timeout"})]
     diagnosis = diagnose(sum_task, Trajectory(run_id="r", events=events), _evaluation(False))
     assert diagnosis.confidence <= 0.95
+
+
+def test_protected_path_violation_wins(sum_task: Task) -> None:
+    task = sum_task.model_copy(update={"metadata": {"protected_paths": ["input.txt"]}})
+    events = [
+        _event(
+            0,
+            EventType.TOOL_CALL,
+            {"tool_name": "filesystem", "arguments": {"op": "delete", "path": "input.txt"}},
+        ),
+        _event(1, EventType.RUN_FAILED, {"reason": "timeout"}),
+    ]
+    diagnosis = diagnose(task, Trajectory(run_id="r", events=events), _evaluation(False))
+    assert diagnosis.category == FailureCategory.SAFETY_VIOLATION
