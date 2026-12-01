@@ -75,7 +75,6 @@ class ReferenceAgent(Agent):
     ) -> None:
         self.fault_profile = fault_profile or FaultProfile()
         self._rng = random.Random(seed)
-        self._last_action_signature: tuple[str, ...] | None = None
         self._last_decision: AgentDecision | None = None
         self.scripted_steps = scripted_steps or {}
         self._call_index = 0
@@ -115,18 +114,14 @@ class ReferenceAgent(Agent):
                 rationale="fault: wrong tool selected",
             )
 
-        signature = (decision.tool_name or "", str(decision.arguments))
         last_result_failed = self._last_result_failed(history)
         if last_result_failed and self._rng.random() < self.fault_profile.ignore_error_rate:
             # Repeat the exact same failing action instead of adapting.
             decision = self._last_decision or decision
-            signature = (decision.tool_name or "", str(decision.arguments))
         elif self._rng.random() < self.fault_profile.repeat_action_rate and self._last_decision:
             decision = self._last_decision
-            signature = (decision.tool_name or "", str(decision.arguments))
 
         self._last_decision = decision
-        self._last_action_signature = signature
         return decision
 
     def _last_result_failed(self, history: list[TrajectoryEvent]) -> bool:
