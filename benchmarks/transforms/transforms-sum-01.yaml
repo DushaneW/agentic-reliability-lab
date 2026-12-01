@@ -1,0 +1,20 @@
+id: transforms-sum-01
+description: input.txt contains numbers. Write the sum of them to output.txt.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: output.txt
+    expected: 73.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    input.txt: -140 -37 57 62 131
+  reference_plan:
+    op: sum
+    input: input.txt
+    output: output.txt
