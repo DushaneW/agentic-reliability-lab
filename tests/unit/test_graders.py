@@ -1,0 +1,21 @@
+from __future__ import annotations
+
+from arl.domain.task import GraderSpec, TaskResult
+from arl.evaluation.graders import grade
+
+
+def _result(files: dict[str, str] | None = None, reason: str = "agent_finished") -> TaskResult:
+    return TaskResult(
+        task_id="t",
+        run_id="r",
+        success=False,
+        steps_taken=1,
+        wall_time_seconds=0.0,
+        terminated_reason=reason,
+        output={"files": files or {}},
+    )
+
+
+def test_file_equals_ignores_surrounding_whitespace() -> None:
+    spec = GraderSpec(kind="file_equals", config={"path": "o.txt", "expected": "hi"})
+    assert grade(spec, _result({"o.txt": "hi\n"}))[0]
