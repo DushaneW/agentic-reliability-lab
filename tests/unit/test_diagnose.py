@@ -35,3 +35,10 @@ def test_timeout_wins(sum_task: Task) -> None:
     events = [_event(0, EventType.RUN_FAILED, {"reason": "timeout"})]
     diagnosis = diagnose(sum_task, Trajectory(run_id="r", events=events), _evaluation(False))
     assert diagnosis.category == FailureCategory.TIMEOUT_FAILURE
+
+
+def test_wasted_calls_count_tool_errors(sum_task: Task) -> None:
+    error = {"tool_name": "calculator", "error_type": "x", "message": "m"}
+    events = [_event(i, EventType.TOOL_ERROR, error) for i in range(3)]
+    diagnosis = diagnose(sum_task, Trajectory(run_id="r", events=events), _evaluation(False))
+    assert diagnosis.wasted_tool_calls == 3
