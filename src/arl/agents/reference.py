@@ -173,14 +173,25 @@ class ReferenceAgent(Agent):
             )
         if n == 2:
             input_content = self._find_last_read(history)
-            expression = self._build_expression(input_content)
+            if not self.plan.uses_calculator:
+                return AgentDecision(
+                    kind=ActionKind.TOOL_CALL,
+                    tool_name="filesystem",
+                    arguments={
+                        "op": "write",
+                        "path": self.plan.output_path,
+                        "content": LOCAL_TRANSFORMS[self.plan.op](input_content),
+                    },
+                    rationale=f"write {self.plan.op} of input",
+                )
+            expression = self._build_expression(input_content, self.plan.op)
             return AgentDecision(
                 kind=ActionKind.TOOL_CALL,
                 tool_name="calculator",
                 arguments={"expression": expression},
                 rationale="compute result",
             )
-        if n == 3:
+        if n == 3 and self.plan.uses_calculator:
             result_value = self._find_last_calculator_result(history)
             return AgentDecision(
                 kind=ActionKind.TOOL_CALL,
@@ -204,10 +215,14 @@ class ReferenceAgent(Agent):
         return ""
 
     @staticmethod
-    def _build_expression(content: str) -> str:
+    def _build_expression(content: str, op: str = "sum") -> str:
         numbers = [tok for tok in content.replace(",", " ").split() if _is_number(tok)]
         if not numbers:
             return "0"
+        if op == "product":
+            return "*".join(f"({n})" for n in numbers)
+        if op == "mean":
+            return f"({'+'.join(numbers)})/{len(numbers)}"
         return "+".join(numbers)
 
     @staticmethod
