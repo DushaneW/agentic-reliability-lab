@@ -1,0 +1,20 @@
+id: transforms-sort_asc-02
+description: input.txt contains integers. Write them to output.txt in ascending order,
+  comma-separated with no spaces.
+category: tool_use
+difficulty: medium
+environment: sandboxed_fs
+grader:
+  kind: file_equals
+  config:
+    path: output.txt
+    expected: -50,-29,-20,0,13,65,89,98
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    input.txt: -50 65 98 89 -29 0 13 -20
+  reference_plan:
+    op: sort_asc
+    input: input.txt
+    output: output.txt
