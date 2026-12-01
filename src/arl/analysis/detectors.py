@@ -267,3 +267,32 @@ def detect_step_budget_exhausted(events: list[TrajectoryEvent]) -> DetectorFindi
                 weight=0.6,
             )
     return None
+
+
+_WRITE_OPS = {"write", "append"}
+
+
+def _is_write(event: TrajectoryEvent) -> bool:
+    args = event.payload.get("arguments") or {}
+    return event.payload.get("tool_name") == "filesystem" and args.get("op") in _WRITE_OPS
+
+
+def detect_no_output_attempt(
+    events: list[TrajectoryEvent], success: bool
+) -> DetectorFinding | None:
+    """The agent called tools and then finished without ever trying to write.
+
+    Only attempts count: a write that failed is a tool problem, not a
+    planning one, and is left to the tool detectors.
+    """
+    if success:
+        return None
+    finished = _finished_by_agent(events)
+    calls = _tool_calls(events)
+    if finished is None or not calls or any(_is_write(c) for c in calls):
+        return None
+    return DetectorFinding(
+        description=f"agent made {len(calls)} tool call(s) and finished without writing any file",
+        event_ids=[finished.id],
+        weight=0.5,
+    )
