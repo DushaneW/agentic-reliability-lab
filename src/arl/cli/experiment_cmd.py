@@ -24,7 +24,7 @@ def run(
     config_path: str = typer.Argument(..., help="Path to an experiment YAML config"),
     db: str = typer.Option("arl.db", help="SQLite database path"),
 ) -> None:
-    with open(config_path) as f:
+    with open(config_path, encoding="utf-8") as f:
         raw = yaml.safe_load(f)
     config = ExperimentConfig.model_validate(raw)
     tasks = load_benchmark(config.benchmark_path)
