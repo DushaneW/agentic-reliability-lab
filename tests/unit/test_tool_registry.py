@@ -4,6 +4,7 @@ import pytest
 
 from arl.tools.base import ToolRegistry
 from arl.tools.calculator import CalculatorTool
+from arl.tools.search import SearchTool
 
 
 def test_register_rejects_duplicate_names() -> None:
@@ -16,3 +17,10 @@ def test_register_rejects_duplicate_names() -> None:
 def test_get_unknown_tool_raises_key_error() -> None:
     with pytest.raises(KeyError):
         ToolRegistry().get("missing")
+
+
+def test_names_are_sorted() -> None:
+    registry = ToolRegistry()
+    registry.register(SearchTool({}))
+    registry.register(CalculatorTool())
+    assert registry.names() == ["calculator", "search"]
