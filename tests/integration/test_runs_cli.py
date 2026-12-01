@@ -22,3 +22,9 @@ def test_runs_list_shows_runs(tmp_path: Path) -> None:
     result = runner.invoke(app, ["runs", "list", "--db", db])
     assert result.exit_code == 0
     assert "fixture-001" in result.output
+
+
+def test_runs_list_empty_db(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["runs", "list", "--db", str(tmp_path / "empty.db")])
+    assert result.exit_code == 0
+    assert "No runs found" in result.output
