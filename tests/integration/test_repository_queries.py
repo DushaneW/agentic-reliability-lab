@@ -50,3 +50,7 @@ def test_delete_run_removes_dependents(tmp_path: Path) -> None:
     assert repo.get_run("a") is None
     assert len(repo.get_trajectory("a")) == 0
     assert repo.list_metrics("a") == []
+
+
+def test_delete_missing_run(tmp_path: Path) -> None:
+    assert not Repository(tmp_path / "arl.db").delete_run("nope")
