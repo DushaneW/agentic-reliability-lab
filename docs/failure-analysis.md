@@ -17,6 +17,7 @@ trajectory's event log and picks the highest-weight match:
 | `incorrect_output` | `detect_incorrect_output` | Agent finished by itself, no tool ever failed, grader rejected the result (weakest signal; says *what* happened, not *why*) |
 | `looping_failure` | `detect_oscillation` | 4+ consecutive calls alternating between two different actions |
 | `tool_selection_failure` | `detect_unknown_tool` | A call to a tool that is not registered, or a call with no tool name |
+| `error_recovery_failure` | `detect_error_streak` | 3+ failed tool calls in a row, across any tools |
 | `unknown_failure` | (fallback) | Failed, but no detector matched |
 
 `planning_failure`, `context_failure`, `reasoning_failure` and
