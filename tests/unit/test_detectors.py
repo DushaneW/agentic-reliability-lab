@@ -107,7 +107,11 @@ def test_diagnosis_prefers_specific_detectors_over_incorrect_output() -> None:
         run_id="r1", task_id="t", success=False, score=0.0, grader_kind="file_equals"
     )
     # 4 of 4 steps used, no errors -> not "premature"; falls to incorrect_output
-    events = [_call_event(i, "calculator", {"expression": str(i)}) for i in range(3)]
+    events = [
+        _call_event(0, "filesystem", {"op": "read", "path": "i"}),
+        _call_event(1, "calculator", {"expression": "1"}),
+        _call_event(2, "filesystem", {"op": "write", "path": "o", "content": "1"}),
+    ]
     events.append(_finished(3))
     diagnosis = diagnose(task, Trajectory(run_id="r1", events=events), evaluation)
     assert diagnosis.category == FailureCategory.INCORRECT_OUTPUT

@@ -13,6 +13,7 @@ from arl.analysis.detectors import (
     detect_error_streak,
     detect_incorrect_output,
     detect_looping,
+    detect_no_output_attempt,
     detect_oscillation,
     detect_premature_termination,
     detect_repeated_tool_errors,
@@ -54,6 +55,7 @@ def diagnose(task: Task, trajectory: Trajectory, evaluation: EvaluationResult) -
         (FailureCategory.TOOL_SELECTION_FAILURE, detect_unknown_tool(events)),
         (FailureCategory.ERROR_RECOVERY_FAILURE, detect_error_streak(events)),
         (FailureCategory.PLANNING_FAILURE, detect_step_budget_exhausted(events)),
+        (FailureCategory.PLANNING_FAILURE, detect_no_output_attempt(events, evaluation.success)),
         (FailureCategory.INCORRECT_OUTPUT, detect_incorrect_output(events)),
     ]
 
