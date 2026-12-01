@@ -113,9 +113,7 @@ class Repository:
         self.conn.commit()
 
     def get_task_result(self, run_id: str) -> TaskResult | None:
-        row = self.conn.execute(
-            "SELECT * FROM task_results WHERE run_id = ?", (run_id,)
-        ).fetchone()
+        row = self.conn.execute("SELECT * FROM task_results WHERE run_id = ?", (run_id,)).fetchone()
         if row is None:
             return None
         return TaskResult(
@@ -256,6 +254,10 @@ class Repository:
             (metric.run_id, metric.name, metric.value, metric.recorded_at.isoformat()),
         )
         self.conn.commit()
+
+    # -- queries ---------------------------------------------------------------
+    def count_runs(self) -> int:
+        return int(self.conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0])
 
 
 def _row_to_run(row: sqlite3.Row) -> Run:
