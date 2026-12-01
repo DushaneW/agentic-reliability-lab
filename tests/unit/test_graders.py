@@ -191,3 +191,8 @@ def test_any_of_accepts_alternatives() -> None:
 
 def test_validate_spec_accepts_good_spec() -> None:
     assert validate_spec(GraderSpec(kind="file_exists", config={"path": "a"})) == []
+
+
+def test_validate_spec_reports_missing_keys() -> None:
+    problems = validate_spec(GraderSpec(kind="file_equals", config={"path": "a"}))
+    assert problems == ["file_equals is missing config key 'expected'"]
