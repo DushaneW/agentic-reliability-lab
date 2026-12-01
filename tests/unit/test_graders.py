@@ -80,3 +80,9 @@ def test_termination_reason_matches() -> None:
 def test_unknown_grader_kind_raises() -> None:
     with pytest.raises(ValueError, match="Unknown grader kind"):
         grade(GraderSpec(kind="vibes"), _result())
+
+
+def test_file_regex_search() -> None:
+    spec = GraderSpec(kind="file_regex", config={"path": "o.txt", "pattern": r"\d{3}"})
+    assert grade(spec, _result({"o.txt": "code 404 found"}))[0]
+    assert not grade(spec, _result({"o.txt": "code 4"}))[0]
