@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from arl.reliability.metrics import brier_score, calibration_bins
+from arl.reliability.metrics import brier_score, calibration_bins, expected_calibration_error
 
 
 def test_brier_perfect_and_worst() -> None:
@@ -30,3 +30,8 @@ def test_calibration_bins_skip_empty_bins() -> None:
 def test_calibration_bins_reject_zero_bins() -> None:
     with pytest.raises(ValueError):
         calibration_bins([0], [0.1], n_bins=0)
+
+
+def test_ece_is_zero_for_calibrated_forecast() -> None:
+    y = [1, 0, 1, 0]
+    assert expected_calibration_error(y, [0.5] * 4, n_bins=2) == 0.0
