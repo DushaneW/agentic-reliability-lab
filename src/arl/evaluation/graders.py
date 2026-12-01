@@ -218,6 +218,17 @@ class AllOfGrader:
         return success, score, "; ".join(r[2] for r in results)
 
 
+class AnyOfGrader:
+    """Composite: passes if at least one sub-grader passes. Score is the best one."""
+
+    def grade(self, spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
+        results = [grade(GraderSpec.model_validate(s), task_result) for s in spec.config["graders"]]
+        if not results:
+            return False, 0.0, "any_of needs at least one grader"
+        best = max(results, key=lambda r: r[1])
+        return any(r[0] for r in results), best[1], best[2]
+
+
 GRADERS: dict[str, Grader] = {
     "file_equals": FileEqualsGrader(),
     "numeric_file_equals": NumericFileEqualsGrader(),
@@ -231,6 +242,7 @@ GRADERS: dict[str, Grader] = {
     "numeric_range": NumericRangeGrader(),
     "steps_at_most": StepsAtMostGrader(),
     "all_of": AllOfGrader(),
+    "any_of": AnyOfGrader(),
 }
 
 
