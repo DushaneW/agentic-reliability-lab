@@ -1,0 +1,15 @@
+from __future__ import annotations
+
+from arl.domain.experiment import ExperimentConfig
+from arl.domain.task import Task
+from arl.experiments.runner import run_experiment
+
+
+def _config() -> ExperimentConfig:
+    return ExperimentConfig(name="t", agent_type="reference", benchmark_path="unused")
+
+
+def test_clean_experiment_succeeds(sum_task: Task) -> None:
+    result = run_experiment("exp-1", _config(), [sum_task, sum_task])
+    assert result.success_rate == 1.0
+    assert result.total_tasks == 2
