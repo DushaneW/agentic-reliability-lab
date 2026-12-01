@@ -4,6 +4,7 @@ from arl.analysis.detectors import (
     detect_error_recovery_failure,
     detect_error_streak,
     detect_looping,
+    detect_no_output_attempt,
     detect_oscillation,
     detect_step_budget_exhausted,
     detect_unknown_tool,
@@ -194,3 +195,8 @@ def test_detect_error_streak_is_broken_by_success() -> None:
 def test_detect_step_budget_exhausted() -> None:
     assert detect_step_budget_exhausted([_finish_event(5, "max_steps_exceeded")]) is not None
     assert detect_step_budget_exhausted([_finish_event(5)]) is None
+
+
+def test_detect_no_output_attempt() -> None:
+    events = [_call_event(0, "filesystem", {"op": "list"}), _finish_event(1)]
+    assert detect_no_output_attempt(events, success=False) is not None
