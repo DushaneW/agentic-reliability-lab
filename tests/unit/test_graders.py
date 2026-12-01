@@ -124,3 +124,9 @@ def test_file_exists() -> None:
     spec = GraderSpec(kind="file_exists", config={"path": "o.txt"})
     assert grade(spec, _result({"o.txt": ""}))[0]
     assert not grade(spec, _result())[0]
+
+
+def test_json_file_equals_ignores_formatting() -> None:
+    config = {"path": "o.json", "expected": {"a": 1, "b": [1, 2]}}
+    spec = GraderSpec(kind="json_file_equals", config=config)
+    assert grade(spec, _result({"o.json": '{"b": [1,2],\n "a": 1}'}))[0]
