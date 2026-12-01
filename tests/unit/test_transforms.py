@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from arl.agents.transforms import (
+    LOCAL_TRANSFORMS,
     char_count,
     count_numbers,
     format_number,
@@ -73,3 +74,8 @@ def test_range_and_median() -> None:
     assert range_of_numbers("2 9 4") == "7"
     assert median_number("5 1 3") == "3"
     assert median_number("4 1 3 2") == "2.5"
+
+
+def test_every_registered_transform_handles_empty_input() -> None:
+    for name, transform in LOCAL_TRANSFORMS.items():
+        assert isinstance(transform(""), str), name
