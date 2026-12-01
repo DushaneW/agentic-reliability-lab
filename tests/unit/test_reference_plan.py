@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from arl.agents.reference import ReferencePlan
+from arl.agents.reference import ReferenceAgent, ReferencePlan
+from arl.domain.run import Run
+from arl.domain.task import Task
+from arl.runtime.runner import run_task
 
 
 def test_default_plan_is_sum_over_input_txt() -> None:
@@ -19,3 +22,16 @@ def test_plan_from_metadata() -> None:
     plan = ReferencePlan.from_metadata({"reference_plan": {"op": "max", "input": "d.txt"}})
     assert plan.op == "max" and plan.input_path == "d.txt" and plan.output_path == "output.txt"
     assert not plan.uses_calculator
+
+
+def _final_output(task: Task, op: str, content: str) -> str:
+    plan = ReferencePlan(op=op)
+    task = task.model_copy(update={"metadata": {"initial_files": {"input.txt": content}}})
+    outcome = run_task(
+        task, ReferenceAgent(plan=plan), Run(task_id=task.id, agent_name="reference")
+    )
+    return str(outcome.task_result.output["files"].get("output.txt", ""))
+
+
+def test_agent_runs_sum_plan(sum_task: Task) -> None:
+    assert float(_final_output(sum_task, "sum", "1 2 3")) == 6.0
