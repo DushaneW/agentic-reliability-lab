@@ -1,0 +1,20 @@
+id: transforms-median-03
+description: scores.csv contains numbers. Write the median of them to answer.txt.
+category: tool_use
+difficulty: hard
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: answer.txt
+    expected: 17.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    scores.csv: 17, 172, 45, -168, 132, -64, 55, -11, -151
+  reference_plan:
+    op: median
+    input: scores.csv
+    output: answer.txt
