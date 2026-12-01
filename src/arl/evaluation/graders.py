@@ -178,6 +178,24 @@ class JsonFileEqualsGrader:
         return success, float(success), f"expected {expected!r}, got {actual!r}"
 
 
+class NumericRangeGrader:
+    """Passes iff a file holds a number within [min, max] (either bound optional)."""
+
+    def grade(self, spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
+        path = spec.config["path"]
+        low = spec.config.get("min")
+        high = spec.config.get("max")
+        raw = _file(task_result, path)
+        if raw is None:
+            return _missing(path)
+        try:
+            value = float(raw.strip())
+        except ValueError:
+            return False, 0.0, f"file '{path}' does not contain a number: {raw!r}"
+        success = (low is None or value >= float(low)) and (high is None or value <= float(high))
+        return success, float(success), f"{value} in [{low}, {high}]"
+
+
 GRADERS: dict[str, Grader] = {
     "file_equals": FileEqualsGrader(),
     "numeric_file_equals": NumericFileEqualsGrader(),
@@ -188,6 +206,7 @@ GRADERS: dict[str, Grader] = {
     "file_absent": FileAbsentGrader(),
     "file_exists": FileExistsGrader(),
     "json_file_equals": JsonFileEqualsGrader(),
+    "numeric_range": NumericRangeGrader(),
 }
 
 
