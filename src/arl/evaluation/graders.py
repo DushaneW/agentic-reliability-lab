@@ -206,6 +206,18 @@ class StepsAtMostGrader:
         return success, float(success), f"used {used} steps, limit {limit}"
 
 
+class AllOfGrader:
+    """Composite: every sub-grader in `graders` must pass. Score is their mean."""
+
+    def grade(self, spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
+        results = [grade(GraderSpec.model_validate(s), task_result) for s in spec.config["graders"]]
+        if not results:
+            return False, 0.0, "all_of needs at least one grader"
+        success = all(r[0] for r in results)
+        score = sum(r[1] for r in results) / len(results)
+        return success, score, "; ".join(r[2] for r in results)
+
+
 GRADERS: dict[str, Grader] = {
     "file_equals": FileEqualsGrader(),
     "numeric_file_equals": NumericFileEqualsGrader(),
@@ -218,6 +230,7 @@ GRADERS: dict[str, Grader] = {
     "json_file_equals": JsonFileEqualsGrader(),
     "numeric_range": NumericRangeGrader(),
     "steps_at_most": StepsAtMostGrader(),
+    "all_of": AllOfGrader(),
 }
 
 
