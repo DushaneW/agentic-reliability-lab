@@ -51,14 +51,32 @@ class Repository:
         )
         self.conn.commit()
 
-    def list_runs(self, experiment_id: str | None = None) -> list[Run]:
+    def list_runs(
+        self,
+        experiment_id: str | None = None,
+        task_id: str | None = None,
+        status: RunStatus | None = None,
+        limit: int | None = None,
+    ) -> list[Run]:
+        clauses: list[str] = []
+        params: list[str | int] = []
         if experiment_id:
-            rows = self.conn.execute(
-                "SELECT * FROM runs WHERE experiment_id = ? ORDER BY started_at", (experiment_id,)
-            ).fetchall()
-        else:
-            rows = self.conn.execute("SELECT * FROM runs ORDER BY started_at").fetchall()
-        return [_row_to_run(r) for r in rows]
+            clauses.append("experiment_id = ?")
+            params.append(experiment_id)
+        if task_id:
+            clauses.append("task_id = ?")
+            params.append(task_id)
+        if status is not None:
+            clauses.append("status = ?")
+            params.append(status.value)
+        sql = "SELECT * FROM runs"
+        if clauses:
+            sql += " WHERE " + " AND ".join(clauses)
+        sql += " ORDER BY started_at, rowid"
+        if limit is not None:
+            sql += " LIMIT ?"
+            params.append(limit)
+        return [_row_to_run(r) for r in self.conn.execute(sql, params).fetchall()]
 
     def get_run(self, run_id: str) -> Run | None:
         row = self.conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
