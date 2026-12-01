@@ -51,3 +51,7 @@ def test_agent_runs_max_plan(sum_task: Task) -> None:
 
 def test_agent_runs_sort_asc_plan(sum_task: Task) -> None:
     assert _final_output(sum_task, "sort_asc", "3 9 1") == "1,3,9"
+
+
+def test_agent_runs_unique_lines_plan(sum_task: Task) -> None:
+    assert _final_output(sum_task, "unique_lines", "a\nb\na") == "a\nb"
