@@ -8,6 +8,7 @@ from pathlib import Path
 import typer
 from rich.console import Console
 from rich.table import Table
+from sklearn.metrics import roc_auc_score
 
 from arl.evaluation.benchmark import load_benchmark
 from arl.importers.jsonl import TrajectoryFormatError, load_jsonl
@@ -142,8 +143,6 @@ def score_file(
         label = "?" if traj.success is None else ("pass" if traj.success else "fail")
         table.add_row(traj.run_id, label, *row)
     console.print(table)
-
-    from sklearn.metrics import roc_auc_score
 
     auroc_table = Table("Completion", "Labeled runs", "AUROC")
     for f in fractions:
