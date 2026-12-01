@@ -24,3 +24,9 @@ def test_search_requires_a_query() -> None:
     result = SearchTool({}).run({})
     assert not result.success
     assert (result.error or "").startswith("invalid_arguments")
+
+
+def test_search_caps_results_at_five() -> None:
+    corpus = {f"doc{i}": "shared keyword" for i in range(8)}
+    lines = SearchTool(corpus).run({"query": "keyword"}).output.splitlines()
+    assert len(lines) == 5
