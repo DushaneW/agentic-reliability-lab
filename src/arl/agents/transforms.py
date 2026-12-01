@@ -76,3 +76,7 @@ def word_count(text: str) -> str:
 
 def uppercase(text: str) -> str:
     return text.upper()
+
+
+def lowercase(text: str) -> str:
+    return text.lower()
