@@ -6,6 +6,7 @@ from arl.reliability.metrics import (
     brier_score,
     calibration_bins,
     confusion_at,
+    early_warning,
     expected_calibration_error,
     threshold_for_recall,
     threshold_sweep,
@@ -73,3 +74,14 @@ def test_threshold_for_recall() -> None:
     assert threshold_for_recall(y, p, 0.5) == 0.9
     assert threshold_for_recall(y, p, 1.0) == 0.6
     assert threshold_for_recall([0, 0], [0.1, 0.2], 1.0) is None
+
+
+def test_early_warning_detection_and_false_alarms() -> None:
+    runs = ["a", "a", "b", "b", "c", "c"]
+    fractions = [0.2, 0.6, 0.2, 0.6, 0.2, 0.6]
+    labels = [1, 1, 1, 1, 0, 0]
+    probs = [0.3, 0.8, 0.9, 0.9, 0.1, 0.7]
+    stats = early_warning(runs, fractions, labels, probs, threshold=0.5)
+    assert stats.detected_runs == 2 and stats.failing_runs == 2
+    assert stats.mean_detection_fraction == pytest.approx(0.4)
+    assert stats.false_alarm_runs == 1 and stats.false_alarm_rate == 1.0
