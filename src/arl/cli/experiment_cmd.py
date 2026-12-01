@@ -105,6 +105,7 @@ def _print_result(result: ExperimentResult) -> None:
     table.add_row("Mean steps", f"{result.mean_steps:.1f}")
     table.add_row("Mean wall time (s)", f"{result.mean_wall_time_seconds:.3f}")
     table.add_row("Mean tool calls", f"{result.mean_tool_calls:.1f}")
+    table.add_row("Interventions", str(result.intervention_count))
     console.print(table)
     if result.failure_category_counts:
         cat_table = Table("Failure category", "Count")
