@@ -1,0 +1,21 @@
+id: transforms-range-02
+description: data/readings.txt contains numbers. Write the difference between the
+  largest and smallest of them to result.txt.
+category: tool_use
+difficulty: medium
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: result.txt
+    expected: 203.0
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    data/readings.txt: 105 34 67 50 -16 -98 -67
+  reference_plan:
+    op: range
+    input: data/readings.txt
+    output: result.txt
