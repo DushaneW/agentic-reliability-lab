@@ -42,3 +42,8 @@ def test_intervention_config_requires_model(tmp_path: Path) -> None:
     )
     assert result.exit_code == 1
     assert "no model" in result.output
+
+
+def test_compare_unknown_experiment(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["experiment", "compare", "a", "b", "--db", str(tmp_path / "x.db")])
+    assert result.exit_code == 1
