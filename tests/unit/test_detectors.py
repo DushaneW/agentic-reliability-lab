@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from arl.analysis.detectors import detect_error_recovery_failure, detect_looping, detect_oscillation
+from arl.analysis.detectors import (
+    detect_error_recovery_failure,
+    detect_looping,
+    detect_oscillation,
+    detect_unknown_tool,
+)
 from arl.domain.events import EventType, TrajectoryEvent
 
 
@@ -146,3 +151,15 @@ def test_detect_oscillation_needs_two_cycles() -> None:
 def test_detect_oscillation_ignores_plain_repeats() -> None:
     events = [_call_event(i, "calculator", {"expression": "1"}) for i in range(5)]
     assert detect_oscillation(events) is None
+
+
+def test_detect_unknown_tool() -> None:
+    error = TrajectoryEvent(
+        run_id="r1",
+        step_index=1,
+        event_type=EventType.TOOL_ERROR,
+        payload={"tool_name": "teleport", "error_type": "unknown_tool", "message": "no"},
+    )
+    finding = detect_unknown_tool([_call_event(0, "teleport", {}), error])
+    assert finding is not None
+    assert "teleport" in finding.description
