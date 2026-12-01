@@ -66,3 +66,12 @@ def calibration_bins(
             )
         )
     return bins
+
+
+def expected_calibration_error(
+    y_true: Sequence[int], y_prob: Sequence[float], n_bins: int = 10
+) -> float:
+    """Count-weighted mean gap between predicted and observed failure rate."""
+    bins = calibration_bins(y_true, y_prob, n_bins)
+    total = sum(b.count for b in bins)
+    return sum(b.count * abs(b.mean_predicted - b.observed_rate) for b in bins) / total
