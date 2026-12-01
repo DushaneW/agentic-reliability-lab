@@ -30,3 +30,9 @@ def test_search_caps_results_at_five() -> None:
     corpus = {f"doc{i}": "shared keyword" for i in range(8)}
     lines = SearchTool(corpus).run({"query": "keyword"}).output.splitlines()
     assert len(lines) == 5
+
+
+def test_search_any_term_is_enough() -> None:
+    tool = SearchTool({"A": "apples", "B": "bananas"})
+    output = tool.run({"query": "apples bananas"}).output
+    assert "A:" in output and "B:" in output
