@@ -210,3 +210,23 @@ def detect_oscillation(
         event_ids=best,
         weight=min(len(best) / max(len(calls), 1), 0.9),
     )
+
+
+_SELECTION_ERRORS = {"unknown_tool", "missing_tool_name"}
+
+
+def detect_unknown_tool(events: list[TrajectoryEvent]) -> DetectorFinding | None:
+    """The agent asked for a tool that does not exist (or named none at all).
+
+    Stronger evidence of a selection problem than a generic tool error, which
+    may just as well be bad arguments.
+    """
+    hits = [e for e in _tool_errors(events) if e.payload.get("error_type") in _SELECTION_ERRORS]
+    if not hits:
+        return None
+    names = sorted({str(e.payload.get("tool_name") or "<none>") for e in hits})
+    return DetectorFinding(
+        description=f"agent called tool(s) that do not exist: {', '.join(names)}",
+        event_ids=[e.id for e in hits],
+        weight=0.7,
+    )
