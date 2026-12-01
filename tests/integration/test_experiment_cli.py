@@ -25,3 +25,20 @@ def test_experiment_run_and_compare(tmp_path: Path) -> None:
     compare = runner.invoke(app, ["experiment", "compare", exp, exp, "--db", db])
     assert compare.exit_code == 0
     assert "+0.00%" in compare.output
+
+
+def test_intervention_config_requires_model(tmp_path: Path) -> None:
+    result = runner.invoke(
+        app,
+        [
+            "experiment",
+            "run",
+            "experiments/configs/noisy_agent_intervention.yaml",
+            "--db",
+            str(tmp_path / "arl.db"),
+            "--model-path",
+            str(tmp_path / "missing.json"),
+        ],
+    )
+    assert result.exit_code == 1
+    assert "no model" in result.output
