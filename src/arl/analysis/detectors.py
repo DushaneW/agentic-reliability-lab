@@ -28,6 +28,21 @@ def _tool_errors(events: list[TrajectoryEvent]) -> list[TrajectoryEvent]:
     return [e for e in events if e.event_type == EventType.TOOL_ERROR]
 
 
+def _signature(event: TrajectoryEvent) -> tuple[str, str]:
+    return str(event.payload.get("tool_name")), str(event.payload.get("arguments"))
+
+
+def _tool_outcomes(events: list[TrajectoryEvent]) -> list[TrajectoryEvent]:
+    return [e for e in events if e.event_type in (EventType.TOOL_RESULT, EventType.TOOL_ERROR)]
+
+
+def _finished_by_agent(events: list[TrajectoryEvent]) -> TrajectoryEvent | None:
+    for e in events:
+        if e.event_type == EventType.RUN_FINISHED and e.payload.get("reason") == "agent_finished":
+            return e
+    return None
+
+
 def detect_looping(events: list[TrajectoryEvent]) -> DetectorFinding | None:
     """Two or more consecutive tool calls with identical name+arguments."""
     calls = _tool_calls(events)
