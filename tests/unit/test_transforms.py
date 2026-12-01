@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from arl.agents.transforms import format_number, numbers_in
+from arl.agents.transforms import format_number, max_number, min_number, numbers_in
 
 
 def test_numbers_in_skips_words_and_commas() -> None:
@@ -10,3 +10,8 @@ def test_numbers_in_skips_words_and_commas() -> None:
 def test_format_number_drops_trailing_zero() -> None:
     assert format_number(4.0) == "4"
     assert format_number(-2.5) == "-2.5"
+
+
+def test_max_and_min() -> None:
+    assert max_number("3 -1 7") == "7"
+    assert min_number("3 -1 7") == "-1"
