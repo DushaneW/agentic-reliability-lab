@@ -130,3 +130,14 @@ def test_detect_oscillation_finds_alternation() -> None:
     finding = detect_oscillation(events)
     assert finding is not None
     assert len(finding.event_ids) == 4
+
+
+def test_detect_oscillation_needs_two_cycles() -> None:
+    a = {"op": "read", "path": "x"}
+    b = {"op": "write", "path": "y"}
+    events = [
+        _call_event(0, "filesystem", a),
+        _call_event(1, "filesystem", b),
+        _call_event(2, "filesystem", a),
+    ]
+    assert detect_oscillation(events) is None
