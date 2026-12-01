@@ -57,7 +57,7 @@ def task_yaml(
 def write_task(directory: Path, task: dict) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     out_path = directory / f"{task['id']}.yaml"
-    with out_path.open("w") as f:
+    with out_path.open("w", encoding="utf-8", newline="\n") as f:
         yaml.safe_dump(task, f, sort_keys=False)
 
 
