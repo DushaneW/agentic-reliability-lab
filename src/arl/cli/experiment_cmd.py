@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
 
 import typer
 import yaml
@@ -13,6 +14,7 @@ from arl.agents.reference import FaultProfile
 from arl.domain.experiment import ExperimentConfig, ExperimentResult
 from arl.evaluation.benchmark import load_benchmark
 from arl.experiments.runner import run_experiment
+from arl.reliability.model import ReliabilityModel
 from arl.storage.repository import Repository
 
 app = typer.Typer(help="Run and compare reproducible experiments.")
@@ -23,16 +25,34 @@ console = Console()
 def run(
     config_path: str = typer.Argument(..., help="Path to an experiment YAML config"),
     db: str = typer.Option("arl.db", help="SQLite database path"),
+    model_path: str = typer.Option(
+        "models/reliability_model.json", help="Model used when the config enables intervention"
+    ),
 ) -> None:
+    """Run an experiment config and store its runs and aggregate result."""
     with open(config_path, encoding="utf-8") as f:
         raw = yaml.safe_load(f)
     config = ExperimentConfig.model_validate(raw)
     tasks = load_benchmark(config.benchmark_path)
     fault_profile = FaultProfile(**config.fault_profile) if config.fault_profile else None
 
+    model = None
+    if config.intervention.enabled:
+        if not Path(model_path).exists():
+            console.print(f"[red]Intervention enabled but no model at {model_path}[/red]")
+            raise typer.Exit(1)
+        model = ReliabilityModel.load(model_path)
+
     experiment_id = f"{config.name}-{uuid.uuid4().hex[:8]}"
     repo = Repository(db)
-    result = run_experiment(experiment_id, config, tasks, repo=repo, fault_profile=fault_profile)
+    result = run_experiment(
+        experiment_id,
+        config,
+        tasks,
+        repo=repo,
+        fault_profile=fault_profile,
+        reliability_model=model,
+    )
     repo.close()
 
     console.print(f"[bold]Experiment {experiment_id}[/bold]")
