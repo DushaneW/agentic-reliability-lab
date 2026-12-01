@@ -74,3 +74,10 @@ def test_benchmark_list(tmp_path: Path) -> None:
     result = runner.invoke(app, ["benchmark", "list", "benchmarks"])
     assert result.exit_code == 0
     assert "smoke" in result.output
+
+
+def test_benchmark_run_json(tmp_path: Path) -> None:
+    db = str(tmp_path / "arl.db")
+    result = runner.invoke(app, ["benchmark", "run", FIXTURE, "--db", db, "--json"])
+    assert result.exit_code == 0
+    assert '"task_id": "fixture-001"' in result.output
