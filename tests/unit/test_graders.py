@@ -147,3 +147,10 @@ def test_numeric_range_bounds() -> None:
 def test_numeric_range_open_upper_bound() -> None:
     spec = GraderSpec(kind="numeric_range", config={"path": "o.txt", "min": 0})
     assert grade(spec, _result({"o.txt": "1e9"}))[0]
+
+
+def test_steps_at_most() -> None:
+    spec = GraderSpec(kind="steps_at_most", config={"max_steps": 1})
+    assert grade(spec, _result())[0]
+    over = _result().model_copy(update={"steps_taken": 5})
+    assert not grade(spec, over)[0]
