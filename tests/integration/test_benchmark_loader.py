@@ -48,3 +48,8 @@ def test_load_benchmark_rejects_duplicate_ids(tmp_path: Path) -> None:
     (tmp_path / "b.yaml").write_text(body, encoding="utf-8")
     with pytest.raises(ValueError, match="Duplicate task ids"):
         load_benchmark(tmp_path)
+
+
+def test_load_benchmark_empty_dir(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="No task YAML"):
+        load_benchmark(tmp_path)
