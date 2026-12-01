@@ -15,6 +15,7 @@ trajectory's event log and picks the highest-weight match:
 | `premature_termination` | `detect_premature_termination` | Agent finished, unsuccessfully, using less than half its step budget |
 | `tool_selection_failure` | `detect_tool_selection_failure` | At least one tool error with no clear retry/loop pattern (weakest signal) |
 | `incorrect_output` | `detect_incorrect_output` | Agent finished by itself, no tool ever failed, grader rejected the result (weakest signal; says *what* happened, not *why*) |
+| `looping_failure` | `detect_oscillation` | 4+ consecutive calls alternating between two different actions |
 | `unknown_failure` | (fallback) | Failed, but no detector matched |
 
 `planning_failure`, `context_failure`, `reasoning_failure` and
