@@ -47,3 +47,12 @@ def sort_numbers_asc(text: str) -> str:
 
 def sort_numbers_desc(text: str) -> str:
     return ",".join(format_number(v) for v in sorted(numbers_in(text), reverse=True))
+
+
+def _lines(text: str) -> list[str]:
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def unique_lines(text: str) -> str:
+    """Non-empty lines, first occurrence kept, original order preserved."""
+    return "\n".join(dict.fromkeys(_lines(text)))
