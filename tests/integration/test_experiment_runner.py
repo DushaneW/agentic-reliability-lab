@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from arl.agents.reference import FaultProfile
 from arl.domain.experiment import ExperimentConfig
 from arl.domain.task import Task
 from arl.experiments.runner import run_experiment
+from arl.storage.repository import Repository
 
 
 def _config() -> ExperimentConfig:
@@ -27,3 +30,11 @@ def test_early_stop_profile_fails(sum_task: Task) -> None:
     result = run_experiment("exp-2", _config(), [sum_task], fault_profile=profile)
     assert result.failures == 1
     assert result.failure_category_counts == {"premature_termination": 1}
+
+
+def test_results_are_persisted(sum_task: Task, tmp_path: Path) -> None:
+    repo = Repository(tmp_path / "arl.db")
+    run_experiment("exp-3", _config(), [sum_task], repo=repo)
+    stored = repo.get_experiment_result("exp-3")
+    assert stored is not None and stored.successes == 1
+    assert len(repo.list_runs("exp-3")) == 1
