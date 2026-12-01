@@ -62,3 +62,4 @@ See `examples/custom_benchmark.py` for a worked example.
 | `file_exists` | `path` | file exists, any content |
 | `json_file_equals` | `path`, `expected` | parsed JSON equals `expected` |
 | `numeric_range` | `path`, `min`, `max` | number within the (optional) bounds |
+| `steps_at_most` | `max_steps` | run used no more than `max_steps` steps |
