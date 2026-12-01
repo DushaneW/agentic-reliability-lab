@@ -28,3 +28,8 @@ def test_delete_removes_file() -> None:
     fs = VirtualFilesystem({"a.txt": "x"})
     fs.delete("a.txt")
     assert not fs.exists("a.txt")
+
+
+def test_delete_missing_file_raises() -> None:
+    with pytest.raises(VirtualFileNotFoundError):
+        VirtualFilesystem().delete("nope.txt")
