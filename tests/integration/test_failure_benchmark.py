@@ -141,9 +141,7 @@ class TestToolMisuse:
         )
 
     def test_deterministic_across_seeds(self) -> None:
-        categories = {
-            _run("failure-tool-misuse-001", seed=s)[2].category for s in (0, 1, 42, 9999)
-        }
+        categories = {_run("failure-tool-misuse-001", seed=s)[2].category for s in (0, 1, 42, 9999)}
         assert categories == {FailureCategory.TOOL_SELECTION_FAILURE}
 
 
@@ -153,9 +151,7 @@ class TestPartialRecovery:
         assert evaluation.success is True
         # Prove the "initial error" part actually happened, i.e. this is a
         # real recovery and not just a task with no injected fault at all.
-        error_events = [
-            e for e in outcome.trajectory.events if e.event_type.value == "tool_error"
-        ]
+        error_events = [e for e in outcome.trajectory.events if e.event_type.value == "tool_error"]
         assert len(error_events) == 1
 
     def test_diagnosis_is_none_and_recovered(self) -> None:
@@ -175,3 +171,18 @@ class TestPartialRecovery:
             _run("failure-partial-recovery-001", seed=s)[1].success for s in (0, 1, 42, 9999)
         }
         assert results == {True}
+
+
+class TestOscillation:
+    def test_fails_the_task(self) -> None:
+        _, evaluation, _ = _run("failure-oscillation-001")
+        assert evaluation.success is False
+
+    def test_category(self) -> None:
+        _, _, diagnosis = _run("failure-oscillation-001")
+        assert diagnosis.category == FailureCategory.LOOPING_FAILURE
+        assert diagnosis.evidence and diagnosis.evidence[0].event_ids
+
+    def test_deterministic_across_seeds(self) -> None:
+        categories = {_run("failure-oscillation-001", seed=s)[2].category for s in (0, 1, 42, 9999)}
+        assert categories == {FailureCategory.LOOPING_FAILURE}
