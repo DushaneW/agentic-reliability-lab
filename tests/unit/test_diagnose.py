@@ -23,3 +23,9 @@ def test_successful_run_has_no_failure(sum_task: Task) -> None:
     diagnosis = diagnose(sum_task, Trajectory(run_id="r"), _evaluation(True))
     assert diagnosis.category == FailureCategory.NONE
     assert diagnosis.recovered
+
+
+def test_failure_without_pattern_is_unknown(sum_task: Task) -> None:
+    diagnosis = diagnose(sum_task, Trajectory(run_id="r"), _evaluation(False))
+    assert diagnosis.category == FailureCategory.UNKNOWN_FAILURE
+    assert diagnosis.confidence == 0.3
