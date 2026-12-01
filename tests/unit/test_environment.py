@@ -33,3 +33,8 @@ def test_delete_removes_file() -> None:
 def test_delete_missing_file_raises() -> None:
     with pytest.raises(VirtualFileNotFoundError):
         VirtualFilesystem().delete("nope.txt")
+
+
+def test_list_files_is_sorted() -> None:
+    fs = VirtualFilesystem({"b": "", "a": "", "c": ""})
+    assert fs.list_files() == ["a", "b", "c"]
