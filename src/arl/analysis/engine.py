@@ -17,6 +17,7 @@ from arl.analysis.detectors import (
     detect_repeated_tool_errors,
     detect_timeout,
     detect_tool_selection_failure,
+    detect_unknown_tool,
 )
 from arl.domain.evaluation import EvaluationResult, Evidence, FailureCategory, FailureDiagnosis
 from arl.domain.events import EventType
@@ -48,6 +49,7 @@ def diagnose(task: Task, trajectory: Trajectory, evaluation: EvaluationResult) -
         ),
         (FailureCategory.TOOL_SELECTION_FAILURE, detect_tool_selection_failure(events)),
         (FailureCategory.LOOPING_FAILURE, detect_oscillation(events)),
+        (FailureCategory.TOOL_SELECTION_FAILURE, detect_unknown_tool(events)),
         (FailureCategory.INCORRECT_OUTPUT, detect_incorrect_output(events)),
     ]
 
