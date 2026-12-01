@@ -55,3 +55,10 @@ def test_copy_keeps_source() -> None:
     fs = VirtualFilesystem({"a.txt": "x"})
     FilesystemTool(fs).run({"op": "copy", "path": "a.txt", "destination": "b.txt"})
     assert fs.read("a.txt") == fs.read("b.txt") == "x"
+
+
+def test_move_removes_source() -> None:
+    fs = VirtualFilesystem({"a.txt": "x"})
+    result = FilesystemTool(fs).run({"op": "move", "path": "a.txt", "destination": "b.txt"})
+    assert result.success
+    assert fs.list_files() == ["b.txt"]
