@@ -32,3 +32,19 @@ def test_passive_monitor_changes_nothing(sum_task: Task) -> None:
     outcome = run_task(sum_task, ReferenceAgent(), run, monitor=_stop_after(10_000))
     assert outcome.task_result.terminated_reason == "agent_finished"
     assert not outcome.trajectory.of_type(EventType.INTERVENTION)
+
+
+def test_monitor_can_override_a_tool_call(sum_task: Task) -> None:
+    def swap(decision: AgentDecision, history: list[TrajectoryEvent]) -> MonitorVerdict:
+        if decision.tool_name == "calculator":
+            replacement = AgentDecision(
+                kind=ActionKind.TOOL_CALL, tool_name="calculator", arguments={"expression": "6"}
+            )
+            return MonitorVerdict(replacement, True, "pin result")
+        return MonitorVerdict(decision)
+
+    run = Run(task_id=sum_task.id, agent_name="reference")
+    outcome = run_task(sum_task, ReferenceAgent(), run, monitor=swap)
+    (event,) = outcome.trajectory.of_type(EventType.INTERVENTION)
+    assert event.payload["intervention_type"] == "override"
+    assert float(outcome.task_result.output["files"]["output.txt"]) == 6.0
