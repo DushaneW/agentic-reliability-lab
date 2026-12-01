@@ -49,3 +49,10 @@ def test_runs_inspect_unknown(tmp_path: Path) -> None:
     db = _seed_db(tmp_path)
     result = runner.invoke(app, ["runs", "inspect", "nope", "--db", db])
     assert result.exit_code == 1
+
+
+def test_runs_analyze(tmp_path: Path) -> None:
+    db = _seed_db(tmp_path)
+    result = runner.invoke(app, ["runs", "analyze", _run_id(db), "--db", db])
+    assert result.exit_code == 0
+    assert "Diagnosis: none" in result.output
