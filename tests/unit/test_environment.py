@@ -15,3 +15,10 @@ def test_initial_files_are_copied() -> None:
 def test_read_missing_file_raises() -> None:
     with pytest.raises(VirtualFileNotFoundError):
         VirtualFilesystem().read("nope.txt")
+
+
+def test_append_creates_missing_file() -> None:
+    fs = VirtualFilesystem()
+    fs.append("log.txt", "a")
+    fs.append("log.txt", "b")
+    assert fs.read("log.txt") == "ab"
