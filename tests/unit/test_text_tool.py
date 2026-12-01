@@ -12,3 +12,7 @@ def test_grep_returns_matching_lines() -> None:
     result = _tool().run({"op": "grep", "path": "app.log", "pattern": "^ERROR"})
     assert result.success
     assert result.output == "ERROR disk\nERROR net"
+
+
+def test_count_counts_matching_lines() -> None:
+    assert _tool().run({"op": "count", "path": "app.log", "pattern": "INFO"}).output == "2"
