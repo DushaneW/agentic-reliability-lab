@@ -22,3 +22,9 @@ def test_append_creates_missing_file() -> None:
     fs.append("log.txt", "a")
     fs.append("log.txt", "b")
     assert fs.read("log.txt") == "ab"
+
+
+def test_delete_removes_file() -> None:
+    fs = VirtualFilesystem({"a.txt": "x"})
+    fs.delete("a.txt")
+    assert not fs.exists("a.txt")
