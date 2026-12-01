@@ -1,0 +1,65 @@
+id: transforms-sort_lines-03
+description: names.txt lists one name per line. Write the names sorted alphabetically
+  to sorted.txt.
+category: tool_use
+difficulty: easy
+environment: sandboxed_fs
+grader:
+  kind: lines_equal
+  config:
+    path: sorted.txt
+    expected:
+    - alpha
+    - alpha
+    - alpha
+    - charlie
+    - delta
+    - hotel
+    - hotel
+    - india
+    - india
+    - kilo
+    - kilo
+    - kilo
+    - kilo
+    - lima
+    - mike
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    names.txt: 'alpha
+
+      kilo
+
+      india
+
+      alpha
+
+      hotel
+
+      mike
+
+      kilo
+
+      delta
+
+      hotel
+
+      lima
+
+      kilo
+
+      alpha
+
+      charlie
+
+      kilo
+
+      india
+
+      '
+  reference_plan:
+    op: sort_lines
+    input: names.txt
+    output: sorted.txt
