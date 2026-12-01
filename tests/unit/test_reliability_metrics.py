@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from arl.reliability.metrics import brier_score, calibration_bins, expected_calibration_error
+from arl.reliability.metrics import (
+    brier_score,
+    calibration_bins,
+    confusion_at,
+    expected_calibration_error,
+)
 
 
 def test_brier_perfect_and_worst() -> None:
@@ -39,3 +44,10 @@ def test_ece_is_zero_for_calibrated_forecast() -> None:
 
 def test_ece_for_overconfident_forecast() -> None:
     assert expected_calibration_error([0, 0], [0.9, 0.9], n_bins=10) == pytest.approx(0.9)
+
+
+def test_confusion_at_threshold() -> None:
+    stats = confusion_at([1, 1, 0, 0], [0.9, 0.2, 0.7, 0.1], threshold=0.5)
+    assert (stats.true_positives, stats.false_negatives) == (1, 1)
+    assert (stats.false_positives, stats.true_negatives) == (1, 1)
+    assert stats.precision == 0.5 and stats.recall == 0.5 and stats.false_positive_rate == 0.5
