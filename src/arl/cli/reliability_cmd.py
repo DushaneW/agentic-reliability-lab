@@ -173,8 +173,19 @@ def evaluate_cmd(
         data = json.load(f)
 
     table = Table("Metric", "Value")
-    for key in ("auroc", "auprc", "precision", "recall", "f1", "false_positive_rate"):
-        table.add_row(key, f"{data[key]:.3f}")
+    keys = (
+        "auroc",
+        "auprc",
+        "precision",
+        "recall",
+        "f1",
+        "false_positive_rate",
+        "brier",
+        "expected_calibration_error",
+    )
+    for key in keys:
+        if key in data:  # older metrics files predate brier/ECE
+            table.add_row(key, f"{data[key]:.3f}")
     console.print(table)
 
     fraction_table = Table("Trajectory completion", "AUROC")
