@@ -311,6 +311,7 @@ make lint         # Run ruff static linter
 make typecheck    # Run mypy --strict across the arl package
 make check        # Execute lint, typecheck, and test suites sequentially
 make benchmark    # Run the smoke benchmark suite
+make validate     # Load every benchmark suite and check graders
 make dashboard    # Launch the local FastAPI telemetry dashboard
 ```
 
