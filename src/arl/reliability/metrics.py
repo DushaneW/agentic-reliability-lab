@@ -75,3 +75,46 @@ def expected_calibration_error(
     bins = calibration_bins(y_true, y_prob, n_bins)
     total = sum(b.count for b in bins)
     return sum(b.count * abs(b.mean_predicted - b.observed_rate) for b in bins) / total
+
+
+@dataclass(frozen=True)
+class ThresholdStats:
+    threshold: float
+    true_positives: int
+    false_positives: int
+    true_negatives: int
+    false_negatives: int
+
+    @property
+    def precision(self) -> float:
+        flagged = self.true_positives + self.false_positives
+        return self.true_positives / flagged if flagged else 0.0
+
+    @property
+    def recall(self) -> float:
+        positives = self.true_positives + self.false_negatives
+        return self.true_positives / positives if positives else 0.0
+
+    @property
+    def false_positive_rate(self) -> float:
+        negatives = self.false_positives + self.true_negatives
+        return self.false_positives / negatives if negatives else 0.0
+
+
+def confusion_at(
+    y_true: Sequence[int], y_prob: Sequence[float], threshold: float
+) -> ThresholdStats:
+    """Confusion counts when flagging every example with p >= threshold."""
+    _check(y_true, y_prob)
+    tp = fp = tn = fn = 0
+    for y, p in zip(y_true, y_prob, strict=True):
+        flagged = p >= threshold
+        if flagged and y:
+            tp += 1
+        elif flagged:
+            fp += 1
+        elif y:
+            fn += 1
+        else:
+            tn += 1
+    return ThresholdStats(threshold, tp, fp, tn, fn)
