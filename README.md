@@ -96,7 +96,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 
 #### Linux & macOS
 ```bash
-git clone [https://github.com/DushaneW/agentic-reliability-lab.git](https://github.com/DushaneW/agentic-reliability-lab.git)
+git clone https://github.com/DushaneW/agentic-reliability-lab.git
 cd agentic-reliability-lab
 
 # Using uv:
@@ -113,7 +113,7 @@ cp .env.example .env
 
 #### Windows (PowerShell)
 ```powershell
-git clone [https://github.com/DushaneW/agentic-reliability-lab.git](https://github.com/DushaneW/agentic-reliability-lab.git)
+git clone https://github.com/DushaneW/agentic-reliability-lab.git
 cd agentic-reliability-lab
 
 # Using uv:
