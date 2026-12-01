@@ -65,3 +65,10 @@ def test_list_failure_diagnoses(tmp_path: Path) -> None:
     )
     (diagnosis,) = repo.list_failure_diagnoses()
     assert diagnosis.category == FailureCategory.LOOPING_FAILURE
+
+
+def test_repository_context_manager(tmp_path: Path) -> None:
+    with Repository(tmp_path / "arl.db") as repo:
+        _save(repo, "a")
+    with Repository(tmp_path / "arl.db") as repo:
+        assert repo.count_runs() == 1
