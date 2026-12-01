@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import importlib.util
+from pathlib import Path
+
 import pytest
 
 from arl.agents.reference import agent_from_task_metadata
@@ -39,3 +42,15 @@ def test_graders_reject_untouched_workspace(task: Task) -> None:
         output={"files": files},
     )
     assert not evaluate(task, untouched).success
+
+
+def test_generated_files_match_generator() -> None:
+    spec = importlib.util.spec_from_file_location(
+        "gen", Path("scripts/generate_transform_tasks.py")
+    )
+    assert spec is not None and spec.loader is not None
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    for task in gen.build_tasks():
+        on_disk = Path(SUITE, f"{task['id']}.yaml").read_text(encoding="utf-8")
+        assert on_disk == gen.render(task), task["id"]
