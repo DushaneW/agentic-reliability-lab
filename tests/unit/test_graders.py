@@ -136,3 +136,9 @@ def test_json_file_equals_invalid_json() -> None:
     spec = GraderSpec(kind="json_file_equals", config={"path": "o.json", "expected": {}})
     success, _, detail = grade(spec, _result({"o.json": "{nope"}))
     assert not success and "not valid JSON" in detail
+
+
+def test_numeric_range_bounds() -> None:
+    spec = GraderSpec(kind="numeric_range", config={"path": "o.txt", "min": 1, "max": 2})
+    assert grade(spec, _result({"o.txt": "1.5"}))[0]
+    assert not grade(spec, _result({"o.txt": "2.5"}))[0]
