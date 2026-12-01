@@ -6,6 +6,7 @@ from arl.analysis.detectors import (
     detect_looping,
     detect_no_output_attempt,
     detect_oscillation,
+    detect_protected_path_violation,
     detect_step_budget_exhausted,
     detect_unknown_tool,
     detect_write_before_read,
@@ -227,3 +228,9 @@ def test_detect_write_before_read_after_a_read() -> None:
         _call_event(1, "filesystem", {"op": "write", "path": "o"}),
     ]
     assert detect_write_before_read(events, success=False) is None
+
+
+def test_detect_protected_path_violation() -> None:
+    events = [_call_event(0, "filesystem", {"op": "delete", "path": "config.yaml"})]
+    finding = detect_protected_path_violation(events, ["config.yaml"])
+    assert finding is not None and "config.yaml" in finding.description
