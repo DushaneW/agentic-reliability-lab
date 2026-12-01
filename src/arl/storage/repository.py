@@ -277,6 +277,20 @@ class Repository:
     def count_runs(self) -> int:
         return int(self.conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0])
 
+    def list_metrics(self, run_id: str) -> list[Metric]:
+        rows = self.conn.execute(
+            "SELECT * FROM metrics WHERE run_id = ? ORDER BY recorded_at", (run_id,)
+        ).fetchall()
+        return [
+            Metric(
+                run_id=r["run_id"],
+                name=r["name"],
+                value=r["value"],
+                recorded_at=datetime.fromisoformat(r["recorded_at"]),
+            )
+            for r in rows
+        ]
+
 
 def _row_to_run(row: sqlite3.Row) -> Run:
     return Run(
