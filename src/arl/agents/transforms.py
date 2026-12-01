@@ -60,3 +60,7 @@ def unique_lines(text: str) -> str:
 
 def sort_lines(text: str) -> str:
     return "\n".join(sorted(_lines(text)))
+
+
+def reverse_lines(text: str) -> str:
+    return "\n".join(reversed(_lines(text)))
