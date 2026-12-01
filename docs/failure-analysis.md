@@ -20,6 +20,7 @@ trajectory's event log and picks the highest-weight match:
 | `error_recovery_failure` | `detect_error_streak` | 3+ failed tool calls in a row, across any tools |
 | `planning_failure` | `detect_step_budget_exhausted` | Run ended with `max_steps_exceeded`: the agent never decided it was done |
 | `planning_failure` | `detect_no_output_attempt` | Agent called tools, then finished without ever attempting a write |
+| `context_failure` | `detect_write_before_read` | The first write came before any read of the workspace |
 | `unknown_failure` | (fallback) | Failed, but no detector matched |
 
 `planning_failure`, `context_failure`, `reasoning_failure` and
