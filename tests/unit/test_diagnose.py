@@ -29,3 +29,9 @@ def test_failure_without_pattern_is_unknown(sum_task: Task) -> None:
     diagnosis = diagnose(sum_task, Trajectory(run_id="r"), _evaluation(False))
     assert diagnosis.category == FailureCategory.UNKNOWN_FAILURE
     assert diagnosis.confidence == 0.3
+
+
+def test_timeout_wins(sum_task: Task) -> None:
+    events = [_event(0, EventType.RUN_FAILED, {"reason": "timeout"})]
+    diagnosis = diagnose(sum_task, Trajectory(run_id="r", events=events), _evaluation(False))
+    assert diagnosis.category == FailureCategory.TIMEOUT_FAILURE
