@@ -7,6 +7,7 @@ the core system by design — see docs/evaluation.md.
 
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
 from typing import Protocol
@@ -160,6 +161,23 @@ class FileExistsGrader:
         return present, float(present), f"'{path}' present={present}"
 
 
+class JsonFileEqualsGrader:
+    """Parses a file as JSON and compares it structurally with `expected`."""
+
+    def grade(self, spec: GraderSpec, task_result: TaskResult) -> tuple[bool, float, str]:
+        path = spec.config["path"]
+        expected = spec.config["expected"]
+        actual_raw = _file(task_result, path)
+        if actual_raw is None:
+            return _missing(path)
+        try:
+            actual = json.loads(actual_raw)
+        except json.JSONDecodeError as exc:
+            return False, 0.0, f"file '{path}' is not valid JSON: {exc.msg}"
+        success = actual == expected
+        return success, float(success), f"expected {expected!r}, got {actual!r}"
+
+
 GRADERS: dict[str, Grader] = {
     "file_equals": FileEqualsGrader(),
     "numeric_file_equals": NumericFileEqualsGrader(),
@@ -169,6 +187,7 @@ GRADERS: dict[str, Grader] = {
     "lines_equal": LinesEqualGrader(),
     "file_absent": FileAbsentGrader(),
     "file_exists": FileExistsGrader(),
+    "json_file_equals": JsonFileEqualsGrader(),
 }
 
 
