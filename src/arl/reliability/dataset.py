@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from arl.agents.reference import FaultProfile, ReferenceAgent
+from arl.agents.reference import FaultProfile, ReferenceAgent, ReferencePlan
 from arl.domain.run import Run
 from arl.domain.task import Task
 from arl.evaluation.engine import evaluate
@@ -66,7 +66,11 @@ def generate_dataset(
                 # Deterministic id (not uuid4()) so the run-level split is reproducible.
                 run_id = f"{task.id}-{profile_id}-s{seed}"
                 run = Run(task_id=task.id, agent_name="reference", seed=seed, id=run_id)
-                agent = ReferenceAgent(fault_profile=profile, seed=seed)
+                agent = ReferenceAgent(
+                    fault_profile=profile,
+                    seed=seed,
+                    plan=ReferencePlan.from_metadata(task.metadata),
+                )
                 outcome = run_task(task, agent, run)
                 evaluation = evaluate(task, outcome.task_result)
                 label = 0 if evaluation.success else 1
