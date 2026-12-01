@@ -16,3 +16,10 @@ def test_grep_returns_matching_lines() -> None:
 
 def test_count_counts_matching_lines() -> None:
     assert _tool().run({"op": "count", "path": "app.log", "pattern": "INFO"}).output == "2"
+
+
+def test_head_and_tail() -> None:
+    tool = _tool()
+    assert tool.run({"op": "head", "path": "app.log", "n": 1}).output == "INFO start"
+    assert tool.run({"op": "tail", "path": "app.log", "n": 2}).output == "INFO ok\nERROR net"
+    assert tool.run({"op": "tail", "path": "app.log", "n": 0}).output == ""
