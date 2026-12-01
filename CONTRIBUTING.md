@@ -69,3 +69,14 @@ experiment design rather than a bug or a concrete feature.
    `validate_spec` catches typos at load time (a test enforces this).
 3. Add unit tests to `tests/unit/test_graders.py` and a row to the table
    in `docs/evaluation.md`.
+
+## Adding a failure detector
+
+1. Write `detect_*` in `arl/analysis/detectors.py`. Return a
+   `DetectorFinding` only for a concrete pattern, with the event ids that
+   show it.
+2. Add it to `ordered_checks` in `arl/analysis/engine.py`. The highest
+   weight wins and earlier entries win ties, so pick the weight relative
+   to the detectors around it.
+3. Run `pytest tests/integration/test_failure_benchmark.py`: those
+   scenarios must keep their category.
