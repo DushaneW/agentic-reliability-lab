@@ -16,6 +16,7 @@ from arl.analysis.detectors import (
     detect_oscillation,
     detect_premature_termination,
     detect_repeated_tool_errors,
+    detect_step_budget_exhausted,
     detect_timeout,
     detect_tool_selection_failure,
     detect_unknown_tool,
@@ -52,6 +53,7 @@ def diagnose(task: Task, trajectory: Trajectory, evaluation: EvaluationResult) -
         (FailureCategory.LOOPING_FAILURE, detect_oscillation(events)),
         (FailureCategory.TOOL_SELECTION_FAILURE, detect_unknown_tool(events)),
         (FailureCategory.ERROR_RECOVERY_FAILURE, detect_error_streak(events)),
+        (FailureCategory.PLANNING_FAILURE, detect_step_budget_exhausted(events)),
         (FailureCategory.INCORRECT_OUTPUT, detect_incorrect_output(events)),
     ]
 
