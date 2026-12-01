@@ -177,3 +177,14 @@ def test_detect_error_streak() -> None:
     events = [_error_event(i, "calculator") for i in range(3)]
     finding = detect_error_streak(events)
     assert finding is not None and len(finding.event_ids) == 3
+
+
+def test_detect_error_streak_is_broken_by_success() -> None:
+    events = [
+        _error_event(0, "a"),
+        _error_event(1, "a"),
+        _result_event(2, "a"),
+        _error_event(3, "a"),
+        _error_event(4, "a"),
+    ]
+    assert detect_error_streak(events) is None
