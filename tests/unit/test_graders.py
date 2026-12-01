@@ -196,3 +196,8 @@ def test_validate_spec_accepts_good_spec() -> None:
 def test_validate_spec_reports_missing_keys() -> None:
     problems = validate_spec(GraderSpec(kind="file_equals", config={"path": "a"}))
     assert problems == ["file_equals is missing config key 'expected'"]
+
+
+def test_validate_spec_recurses_into_composites() -> None:
+    spec = GraderSpec(kind="all_of", config={"graders": [{"kind": "nope"}]})
+    assert validate_spec(spec) == ["unknown grader kind 'nope'"]
