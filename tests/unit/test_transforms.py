@@ -8,6 +8,7 @@ from arl.agents.transforms import (
     numbers_in,
     sort_numbers_asc,
     sort_numbers_desc,
+    unique_lines,
 )
 
 
@@ -36,3 +37,7 @@ def test_count_numbers() -> None:
 def test_sort_numbers_both_directions() -> None:
     assert sort_numbers_asc("17 4 93") == "4,17,93"
     assert sort_numbers_desc("17 4 93") == "93,17,4"
+
+
+def test_unique_lines_keeps_first_occurrence_order() -> None:
+    assert unique_lines("b\na\nb\n\na") == "b\na"
