@@ -50,3 +50,9 @@ def test_short_history_is_not_scored() -> None:
     config = InterventionConfig(enabled=True)
     outcome = maybe_intervene(TOOL, _history(1), _FixedModel(0.99), config)
     assert not outcome.intervened and outcome.predicted_probability is None
+
+
+def test_finish_is_never_overridden() -> None:
+    config = InterventionConfig(enabled=True, probability_threshold=0.1)
+    finish = AgentDecision(kind=ActionKind.FINISH)
+    assert not maybe_intervene(finish, _history(3), _FixedModel(0.99), config).intervened
