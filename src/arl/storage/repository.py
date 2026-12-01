@@ -291,6 +291,22 @@ class Repository:
             for r in rows
         ]
 
+    def delete_run(self, run_id: str) -> bool:
+        """Remove a run and everything recorded for it. Returns False if absent."""
+        if self.get_run(run_id) is None:
+            return False
+        for table in (
+            "trajectory_events",
+            "task_results",
+            "evaluation_results",
+            "failure_diagnoses",
+            "metrics",
+        ):
+            self.conn.execute(f"DELETE FROM {table} WHERE run_id = ?", (run_id,))  # noqa: S608
+        self.conn.execute("DELETE FROM runs WHERE id = ?", (run_id,))
+        self.conn.commit()
+        return True
+
 
 def _row_to_run(row: sqlite3.Row) -> Run:
     return Run(
