@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from importlib import metadata
+
 import typer
 
 from arl.cli import benchmark_cmd, experiment_cmd, reliability_cmd, report_cmd, runs_cmd
@@ -17,6 +19,15 @@ app.add_typer(runs_cmd.app, name="runs")
 app.add_typer(experiment_cmd.app, name="experiment")
 app.add_typer(reliability_cmd.app, name="reliability")
 app.add_typer(report_cmd.app, name="report")
+
+
+@app.command("version")
+def version() -> None:
+    """Print the installed arl version."""
+    try:
+        typer.echo(metadata.version("arl"))
+    except metadata.PackageNotFoundError:
+        typer.echo("unknown (not installed as a package)")
 
 
 if __name__ == "__main__":
