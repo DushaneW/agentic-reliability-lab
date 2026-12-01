@@ -19,3 +19,10 @@ def _result(files: dict[str, str] | None = None, reason: str = "agent_finished")
 def test_file_equals_ignores_surrounding_whitespace() -> None:
     spec = GraderSpec(kind="file_equals", config={"path": "o.txt", "expected": "hi"})
     assert grade(spec, _result({"o.txt": "hi\n"}))[0]
+
+
+def test_file_equals_fails_on_missing_file() -> None:
+    spec = GraderSpec(kind="file_equals", config={"path": "o.txt", "expected": "hi"})
+    success, score, detail = grade(spec, _result())
+    assert not success and score == 0.0
+    assert "never created" in detail
