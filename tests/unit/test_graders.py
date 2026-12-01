@@ -154,3 +154,18 @@ def test_steps_at_most() -> None:
     assert grade(spec, _result())[0]
     over = _result().model_copy(update={"steps_taken": 5})
     assert not grade(spec, over)[0]
+
+
+def test_all_of_requires_every_grader() -> None:
+    spec = GraderSpec(
+        kind="all_of",
+        config={
+            "graders": [
+                {"kind": "file_exists", "config": {"path": "a"}},
+                {"kind": "file_absent", "config": {"path": "b"}},
+            ]
+        },
+    )
+    assert grade(spec, _result({"a": "1"}))[0]
+    success, score, _ = grade(spec, _result({"a": "1", "b": "2"}))
+    assert not success and score == 0.5
