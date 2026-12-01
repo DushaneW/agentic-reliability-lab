@@ -81,3 +81,8 @@ def test_benchmark_run_json(tmp_path: Path) -> None:
     result = runner.invoke(app, ["benchmark", "run", FIXTURE, "--db", db, "--json"])
     assert result.exit_code == 0
     assert '"task_id": "fixture-001"' in result.output
+
+
+def test_benchmark_run_rejects_unknown_agent(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["benchmark", "run", FIXTURE, "--agent", "magic"])
+    assert result.exit_code == 2
