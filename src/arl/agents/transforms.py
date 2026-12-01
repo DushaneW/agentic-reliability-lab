@@ -43,3 +43,7 @@ def count_numbers(text: str) -> str:
 
 def sort_numbers_asc(text: str) -> str:
     return ",".join(format_number(v) for v in sorted(numbers_in(text)))
+
+
+def sort_numbers_desc(text: str) -> str:
+    return ",".join(format_number(v) for v in sorted(numbers_in(text), reverse=True))
