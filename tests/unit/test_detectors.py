@@ -219,3 +219,11 @@ def test_detect_no_output_attempt_counts_failed_writes_as_attempts() -> None:
 def test_detect_write_before_read() -> None:
     events = [_call_event(0, "filesystem", {"op": "write", "path": "o"})]
     assert detect_write_before_read(events, success=False) is not None
+
+
+def test_detect_write_before_read_after_a_read() -> None:
+    events = [
+        _call_event(0, "filesystem", {"op": "read", "path": "i"}),
+        _call_event(1, "filesystem", {"op": "write", "path": "o"}),
+    ]
+    assert detect_write_before_read(events, success=False) is None
