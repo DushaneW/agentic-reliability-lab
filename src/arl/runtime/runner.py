@@ -41,6 +41,9 @@ def run_task(
 ) -> RunOutcome:
     """Run `agent` against `task`, returning the full trajectory and outcome.
 
+    `monitor`, if given, sees every decision before it executes and may
+    replace it; replacements are recorded as `intervention` events.
+
     This is intentionally synchronous and single-threaded: the reference
     agent and tool set have no I/O latency worth parallelizing, and keeping
     the loop simple makes trajectories trivial to reason about and replay.
