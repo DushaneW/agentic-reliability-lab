@@ -1,0 +1,20 @@
+id: transforms-mean-03
+description: scores.csv contains numbers. Write the arithmetic mean of them to answer.txt.
+category: tool_use
+difficulty: hard
+environment: sandboxed_fs
+grader:
+  kind: numeric_file_equals
+  config:
+    path: answer.txt
+    expected: 19.333333333333332
+    tolerance: 1.0e-06
+timeout_seconds: 10.0
+max_steps: 8
+metadata:
+  initial_files:
+    scores.csv: -53, 34, -128, 130, 160, 166, 95, -42, -188
+  reference_plan:
+    op: mean
+    input: scores.csv
+    output: answer.txt
