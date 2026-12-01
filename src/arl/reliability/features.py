@@ -87,3 +87,24 @@ The saved model format pins FEATURE_NAMES, so these are kept separate:
 they are for experiments (e.g. `arl.reliability.crossval` with a custom
 predictor), not for the default model.
 """
+
+
+def _longest_error_streak(events: list[TrajectoryEvent]) -> int:
+    longest = current = 0
+    for e in events:
+        if e.event_type == EventType.TOOL_ERROR:
+            current += 1
+            longest = max(longest, current)
+        elif e.event_type == EventType.TOOL_RESULT:
+            current = 0
+    return longest
+
+
+def _longest_identical_run(signatures: list[tuple[object, str]]) -> int:
+    longest = current = 0
+    previous: tuple[object, str] | None = None
+    for sig in signatures:
+        current = current + 1 if sig == previous else 1
+        longest = max(longest, current)
+        previous = sig
+    return longest
