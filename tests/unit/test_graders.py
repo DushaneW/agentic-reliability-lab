@@ -99,3 +99,10 @@ def test_lines_equal_ordered() -> None:
     spec = GraderSpec(kind="lines_equal", config={"path": "o.txt", "expected": ["a", "b"]})
     assert grade(spec, _result({"o.txt": "a\nb\n"}))[0]
     assert not grade(spec, _result({"o.txt": "b\na"}))[0]
+
+
+def test_lines_equal_unordered_counts_duplicates() -> None:
+    config = {"path": "o.txt", "expected": "a\na\nb", "ordered": False}
+    spec = GraderSpec(kind="lines_equal", config=config)
+    assert grade(spec, _result({"o.txt": "b\na\na"}))[0]
+    assert not grade(spec, _result({"o.txt": "b\na"}))[0]
