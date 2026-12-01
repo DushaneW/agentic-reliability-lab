@@ -13,3 +13,9 @@ def test_clean_experiment_succeeds(sum_task: Task) -> None:
     result = run_experiment("exp-1", _config(), [sum_task, sum_task])
     assert result.success_rate == 1.0
     assert result.total_tasks == 2
+
+
+def test_empty_task_list() -> None:
+    result = run_experiment("exp-0", _config(), [])
+    assert result.total_tasks == 0
+    assert result.success_rate == 0.0
