@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -127,6 +128,38 @@ def export_runs(
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     Path(output).write_text("".join(line + "\n" for line in lines), encoding="utf-8")
     console.print(f"[green]Wrote {len(lines)} runs to {output}[/green]")
+
+
+@app.command("stats")
+def run_stats(db: str = typer.Option("arl.db", help="SQLite database path")) -> None:
+    """Pass rate per task and how often each failure category occurred."""
+    repo = Repository(db)
+    runs = {r.id: r for r in repo.list_runs()}
+    evaluations = repo.list_evaluation_results()
+    diagnoses = repo.list_failure_diagnoses()
+    repo.close()
+    if not evaluations:
+        console.print("[yellow]No evaluated runs.[/yellow]")
+        return
+
+    per_task: dict[str, list[bool]] = {}
+    for ev in evaluations:
+        per_task.setdefault(ev.task_id, []).append(ev.success)
+    table = Table("Task", "Runs", "Passed", "Pass rate")
+    for task_id, outcomes in sorted(per_task.items()):
+        passed = sum(outcomes)
+        table.add_row(task_id, str(len(outcomes)), str(passed), f"{passed / len(outcomes):.0%}")
+    console.print(table)
+
+    categories = Counter(d.category.value for d in diagnoses if d.run_id in runs)
+    categories.pop("none", None)
+    if categories:
+        cat_table = Table("Failure category", "Runs")
+        for category, count in categories.most_common():
+            cat_table.add_row(category, str(count))
+        console.print(cat_table)
+    total_passed = sum(ev.success for ev in evaluations)
+    console.print(f"{total_passed}/{len(evaluations)} evaluated runs passed")
 
 
 def _summarize_payload(event_type: str, payload: dict[str, Any]) -> str:
