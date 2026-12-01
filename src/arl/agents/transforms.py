@@ -68,3 +68,7 @@ def reverse_lines(text: str) -> str:
 
 def line_count(text: str) -> str:
     return str(len(_lines(text)))
+
+
+def word_count(text: str) -> str:
+    return str(len(text.split()))
