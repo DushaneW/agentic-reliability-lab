@@ -7,8 +7,10 @@ from arl.agents.transforms import (
     line_count,
     lowercase,
     max_number,
+    median_number,
     min_number,
     numbers_in,
+    range_of_numbers,
     reverse_lines,
     sort_lines,
     sort_numbers_asc,
@@ -65,3 +67,9 @@ def test_line_word_and_char_counts() -> None:
 def test_case_transforms() -> None:
     assert uppercase("MiXed") == "MIXED"
     assert lowercase("MiXed") == "mixed"
+
+
+def test_range_and_median() -> None:
+    assert range_of_numbers("2 9 4") == "7"
+    assert median_number("5 1 3") == "3"
+    assert median_number("4 1 3 2") == "2.5"
