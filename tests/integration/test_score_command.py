@@ -50,3 +50,26 @@ def test_score_rejects_malformed_file(tmp_path: Path) -> None:
     )
     assert result.exit_code == 1
     assert "line 1" in result.output
+
+
+def test_calibration_command(tmp_path: Path) -> None:
+    tasks = load_benchmark("benchmarks/smoke")
+    model = ReliabilityModel()
+    model.fit(generate_dataset(tasks, seeds_per_profile=2))
+    model_path = tmp_path / "m.json"
+    model.save(model_path)
+    result = runner.invoke(
+        app,
+        [
+            "reliability",
+            "calibration",
+            "--benchmarks",
+            "benchmarks/smoke",
+            "--seeds-per-profile",
+            "1",
+            "--model-path",
+            str(model_path),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "ECE" in result.output and "false alarms" in result.output
