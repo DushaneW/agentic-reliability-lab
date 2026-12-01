@@ -130,3 +130,9 @@ def test_json_file_equals_ignores_formatting() -> None:
     config = {"path": "o.json", "expected": {"a": 1, "b": [1, 2]}}
     spec = GraderSpec(kind="json_file_equals", config=config)
     assert grade(spec, _result({"o.json": '{"b": [1,2],\n "a": 1}'}))[0]
+
+
+def test_json_file_equals_invalid_json() -> None:
+    spec = GraderSpec(kind="json_file_equals", config={"path": "o.json", "expected": {}})
+    success, _, detail = grade(spec, _result({"o.json": "{nope"}))
+    assert not success and "not valid JSON" in detail
