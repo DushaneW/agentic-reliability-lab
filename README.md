@@ -4,7 +4,7 @@
 
 **Benchmark, Telemetry, Fault-Injection & Early-Warning Prediction Framework for Autonomous AI Agents**
 
-[![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](#installation)
+[![Python](https://img.shields.io/badge/python-3.12+-blue.svg)](#installation)
 [![Package Manager](https://img.shields.io/badge/uv-supported-purple.svg)](https://github.com/astral-sh/uv)
 [![Typechecked](https://img.shields.io/badge/mypy-strict-success.svg)](#development--quality-assurance)
 [![Code Style](https://img.shields.io/badge/linter-ruff-orange.svg)](#development--quality-assurance)
@@ -80,7 +80,7 @@ See [`docs/architecture.md`](docs/architecture.md) for component boundaries, dat
 
 ## Installation
 
-ARL runs on **Linux**, **macOS**, and **Windows** (Python `3.11+`). You can use [**uv**](https://github.com/astral-sh/uv) or standard `venv` + `pip`.
+ARL runs on **Linux**, **macOS**, and **Windows** (Python `3.12+`). You can use [**uv**](https://github.com/astral-sh/uv) or standard `venv` + `pip`.
 
 ### 1. Install `uv` (Optional)
 
